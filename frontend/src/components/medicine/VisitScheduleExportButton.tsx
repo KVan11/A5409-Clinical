@@ -1,23 +1,9 @@
 import { useState } from 'react';
 import exportApi from '../../api/exportApi';
 import { describeMedicineError } from '../../api/medicineApi';
+import { saveFile } from './saveFile';
 
 type State = { kind: 'idle' } | { kind: 'pending' } | { kind: 'failure'; message: string };
-
-// Lưu file về máy qua một liên kết tạm, rồi giải phóng
-const saveFile = (blob: Blob, fileName: string) => {
-  const url = URL.createObjectURL(blob);
-  try {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-};
 
 // Nút xuất lịch hẹn (Excel) của bệnh nhân đang chọn
 const VisitScheduleExportButton = ({ subjectRef }: { subjectRef: string }) => {

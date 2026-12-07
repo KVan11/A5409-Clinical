@@ -95,6 +95,16 @@ const Sidebar = () => (
             Người tham gia
           </NavLink>
         </li>
+        <li>
+          <NavLink to="/medicine/measurements" className={navItemClass}>
+            Dấu hiệu sống (CLI-06)
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/medicine/prescription" className={navItemClass}>
+            Đơn thuốc (CLI-18)
+          </NavLink>
+        </li>
       </ul>
     </nav>
   </aside>

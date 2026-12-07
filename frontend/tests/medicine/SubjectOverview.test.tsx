@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,6 +10,10 @@ import type { BasicInformationItem, SubjectOverview as Overview } from '../../sr
 // Test trang chi tiết người tham gia
 vi.mock('../../src/api/searchApi', () => ({ default: { listSubjects: vi.fn(), getSubject: vi.fn() } }));
 vi.mock('../../src/api/basicInformationApi', () => ({ default: { get: vi.fn() } }));
+// Phiếu DEM-01 có test riêng (DemographicsCard.test.tsx)
+vi.mock('../../src/api/demographicsApi', () => ({
+  default: { get: vi.fn(async (subjectRef: string) => ({ subjectRef, ptid: null, items: [] })) },
+}));
 const getSubject = vi.mocked(searchApi.getSubject);
 const getBasicInformation = vi.mocked(basicInformationApi.get);
 
@@ -199,7 +203,7 @@ describe('SubjectOverview', () => {
 
     expect(firstSignal.aborted).toBe(true);
     expect(await screen.findByTestId('selected-ptid')).toHaveTextContent('1000002B');
-    expect(getBasicInformation).toHaveBeenLastCalledWith('21', expect.any(AbortSignal));
+    await waitFor(() => expect(getBasicInformation).toHaveBeenLastCalledWith('21', expect.any(AbortSignal)));
   });
 
   it('hides the loaded subject as soon as another one is selected', async () => {
