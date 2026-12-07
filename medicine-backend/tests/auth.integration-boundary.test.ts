@@ -114,8 +114,28 @@ describe('GET /api/medicine/access', () => {
         throw new Error('not used');
       },
     },
+    demographics: {
+      listByPtid: async () => {
+        throw new Error('not used');
+      },
+    },
+    measurements: {
+      listByPtid: async () => {
+        throw new Error('not used');
+      },
+      listAll: async () => {
+        throw new Error('not used');
+      },
+    },
     visitSchedule: async () => {
       throw new Error('not used');
+    },
+    prescription: {
+      listWeeks: async () => [],
+      preview: async () => ({ nhom: null, canNang: null }),
+      generate: async () => {
+        throw new Error('not used');
+      },
     },
   });
 

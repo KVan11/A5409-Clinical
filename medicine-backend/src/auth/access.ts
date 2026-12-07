@@ -9,7 +9,11 @@ export type MedicineOperation =
   | 'subject.search'
   | 'subject.view'
   | 'basicInformation.view'
-  | 'export.visitSchedule';
+  | 'demographics.view'
+  | 'measurements.view'
+  | 'prescription.view'
+  | 'export.visitSchedule'
+  | 'export.prescription';
 
 // So khớp chính xác, 'admin' không được
 const isAdmin = (identity: MedicineIdentity) => identity.role === 'ADMIN';
@@ -19,7 +23,11 @@ const DECISIONS: Record<MedicineOperation, (identity: MedicineIdentity) => boole
   'subject.search': isAdmin,
   'subject.view': isAdmin,
   'basicInformation.view': isAdmin,
+  'demographics.view': isAdmin,
+  'measurements.view': isAdmin,
+  'prescription.view': isAdmin,
   'export.visitSchedule': isAdmin,
+  'export.prescription': isAdmin,
 };
 
 // Thao tác lạ thì từ chối; hasOwn để 'toString'... không bị coi là có trong bảng

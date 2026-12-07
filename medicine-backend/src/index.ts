@@ -11,6 +11,10 @@ import { ConfigError, loadConfig, type MedicineConfig } from './config.js';
 import { createMedicineDb, type MedicineDb } from './db.js';
 import { errorCode } from './errors.js';
 import { createBasicInformationRepository } from './modules/basic-information/repository.js';
+import { createDemographicsRepository } from './modules/demographics/repository.js';
+import { createMeasurementsRepository } from './modules/measurements/repository.js';
+import { createPrescription } from './modules/exports/prescription/excel.js';
+import { createPrescriptionRepository } from './modules/exports/prescription/repository.js';
 import { createVisitScheduleExport } from './modules/exports/visit-schedule/excel.js';
 import { createVisitScheduleRepository } from './modules/exports/visit-schedule/repository.js';
 import { createSearchRepository } from './modules/search/repository.js';
@@ -42,7 +46,13 @@ export const startServer = async ({ config, db }: { config: MedicineConfig; db: 
     frontendOrigin: config.frontendOrigin,
     search,
     basicInformation: createBasicInformationRepository(db.pool),
+    demographics: createDemographicsRepository(db.pool),
+    measurements: createMeasurementsRepository(db.pool),
     visitSchedule,
+    prescription: createPrescription({
+      repository: createPrescriptionRepository(db.pool),
+      python: config.pythonCommand,
+    }),
   });
 
   const server = createServer(app);

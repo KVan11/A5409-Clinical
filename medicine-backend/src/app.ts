@@ -7,6 +7,12 @@ import type { VerifyIdentity } from './auth/identity.js';
 import { errorCode, notFound, toErrorResponse } from './errors.js';
 import type { BasicInformationRepository } from './modules/basic-information/repository.js';
 import { createBasicInformationRouter } from './modules/basic-information/routes.js';
+import type { DemographicsRepository } from './modules/demographics/repository.js';
+import { createDemographicsRouter } from './modules/demographics/routes.js';
+import type { MeasurementsRepository } from './modules/measurements/repository.js';
+import { createMeasurementsRouter } from './modules/measurements/routes.js';
+import type { Prescription } from './modules/exports/prescription/excel.js';
+import { createPrescriptionRouter } from './modules/exports/prescription/routes.js';
 import type { VisitScheduleExport } from './modules/exports/visit-schedule/excel.js';
 import { createVisitScheduleRouter } from './modules/exports/visit-schedule/routes.js';
 import { createSearchRouter } from './modules/search/routes.js';
@@ -19,7 +25,10 @@ export interface AppDependencies {
   frontendOrigin: string;
   search: SearchService;
   basicInformation: BasicInformationRepository;
+  demographics: DemographicsRepository;
+  measurements: MeasurementsRepository;
   visitSchedule: VisitScheduleExport;
+  prescription: Prescription;
 }
 
 export const createApp = ({
@@ -28,7 +37,10 @@ export const createApp = ({
   frontendOrigin,
   search,
   basicInformation,
+  demographics,
+  measurements,
   visitSchedule,
+  prescription,
 }: AppDependencies) => {
   const app = express();
   app.disable('x-powered-by');
@@ -50,6 +62,9 @@ export const createApp = ({
 
   app.use('/api/medicine', createSearchRouter({ verifyIdentity, search }));
   app.use('/api/medicine', createBasicInformationRouter({ verifyIdentity, search, repository: basicInformation }));
+  app.use('/api/medicine', createPrescriptionRouter({ verifyIdentity, search, prescription }));
+  app.use('/api/medicine', createDemographicsRouter({ verifyIdentity, search, repository: demographics }));
+  app.use('/api/medicine', createMeasurementsRouter({ verifyIdentity, search, repository: measurements }));
   app.use('/api/medicine', createVisitScheduleRouter({ verifyIdentity, search, visitSchedule }));
 
   app.use((_req, _res, next) => {
