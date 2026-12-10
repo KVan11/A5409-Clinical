@@ -11,7 +11,9 @@ import { ConfigError, loadConfig, type MedicineConfig } from './config.js';
 import { createMedicineDb, type MedicineDb } from './db.js';
 import { errorCode } from './errors.js';
 import { createBasicInformationRepository } from './modules/basic-information/repository.js';
+import { createDemographicsEditor } from './modules/demographics/edit.js';
 import { createDemographicsRepository } from './modules/demographics/repository.js';
+import { createMeasurementsEditor } from './modules/measurements/edit.js';
 import { createMeasurementsRepository } from './modules/measurements/repository.js';
 import { createPrescription } from './modules/exports/prescription/excel.js';
 import { createPrescriptionRepository } from './modules/exports/prescription/repository.js';
@@ -50,6 +52,10 @@ export const startServer = async ({ config, db }: { config: MedicineConfig; db: 
     demographics: createDemographicsRepository(db.pool),
     measurements: createMeasurementsRepository(db.pool),
     visitSchedule,
+    editor: createMeasurementsEditor(db.pool),
+    demographicsEditor: createDemographicsEditor(db.pool),
+    // Chỉ các PTID này được sửa; * là tất cả, để trống thì không ai
+    editablePtids: (process.env.MEDICINE_EDIT_PTID ?? '').split(',').map((p) => p.trim()).filter(Boolean),
     prescription: createPrescription({
       repository: createPrescriptionRepository(db.pool),
       python: config.pythonCommand,

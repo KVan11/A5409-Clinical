@@ -11,7 +11,13 @@ export type MedicineOperation =
   | 'subject.view'
   | 'basicInformation.view'
   | 'demographics.view'
+  | 'demographics.add'
+  | 'demographics.edit'
+  | 'demographics.delete'
   | 'measurements.view'
+  | 'measurements.edit'
+  | 'measurements.delete'
+  | 'measurements.add'
   | 'prescription.view'
   | 'export.visitSchedule'
   | 'export.prescription';
@@ -25,7 +31,16 @@ const DECISIONS: Record<MedicineOperation, (role: RolePermissions) => boolean> =
   'subject.view': (role) => role.ptidDetail === true,
   'basicInformation.view': (role) => role.ptidDetail === true,
   'demographics.view': (role) => canView(role.demographics),
+  'demographics.add': (role) => canView(role.demographics) && ((role.demographics ?? 0) & 8) === 8,
+  'demographics.edit': (role) => canView(role.demographics) && ((role.demographics ?? 0) & 4) === 4,
+  'demographics.delete': (role) => canView(role.demographics) && ((role.demographics ?? 0) & 2) === 2,
   'measurements.view': (role) => canView(role.vitalSigns),
+  // Sửa là bit 4, và phải xem được
+  'measurements.edit': (role) => canView(role.vitalSigns) && ((role.vitalSigns ?? 0) & 4) === 4,
+  // Xóa là bit 2
+  'measurements.delete': (role) => canView(role.vitalSigns) && ((role.vitalSigns ?? 0) & 2) === 2,
+  // Thêm là bit 8
+  'measurements.add': (role) => canView(role.vitalSigns) && ((role.vitalSigns ?? 0) & 8) === 8,
   'prescription.view': (role) => canView(role.prescription),
   'export.visitSchedule': (role) => role.exportExcel === true && canView(role.visitSchedule),
   'export.prescription': (role) => role.exportExcel === true && canView(role.prescription),

@@ -5,6 +5,7 @@ import { databaseUnavailable } from '../../errors.js';
 
 // Một lần đo (một dòng của frmCLI06subform). Ngày dạng 'YYYY-MM-DD'.
 export interface MeasurementRow {
+  id?: number; // CLI-06b.ID, để sửa đúng dòng
   tuan: string | null;
   ngay: string | null;
   canNang: number | null;
@@ -87,7 +88,7 @@ const groupBySheet = (rows: QueryRow[]): MeasurementSheet[] => {
     sheets.set(row.sheetId, sheet);
     if (row.rowId === null) continue;
     const { tuan, ngay, canNang, chieuCao, nhipTim, huyetAp, phuongPhap, nhipTho, nhietDo, ghiChu, canBo, ngayKy } = row;
-    sheet.rows.push({ tuan, ngay, canNang, chieuCao, nhipTim, huyetAp, phuongPhap, nhipTho, nhietDo, ghiChu, canBo, ngayKy });
+    sheet.rows.push({ id: row.rowId, tuan, ngay, canNang, chieuCao, nhipTim, huyetAp, phuongPhap, nhipTho, nhietDo, ghiChu, canBo, ngayKy });
   }
   return [...sheets.values()];
 };

@@ -82,7 +82,7 @@ describe('GET /api/medicine/subjects/:subjectRef/measurements', () => {
 
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toBe('no-store');
-    expect(res.body).toEqual({ subjectRef: '20', ptid: '1000001A', sheets: [{ rows: [MEASURE] }] });
+    expect(res.body).toEqual({ subjectRef: '20', ptid: '1000001A', sheets: [{ rows: [{ id: 11, ...MEASURE }] }] });
   });
 
   it('reads CLI-06a by PTID and CLI-06b by AID in one fixed query', async () => {
@@ -103,7 +103,7 @@ describe('GET /api/medicine/subjects/:subjectRef/measurements', () => {
 
     const res = await request(buildApp()).get(PATH).set('Authorization', ADMIN);
 
-    expect(res.body.sheets).toEqual([{ rows: [MEASURE, second] }]);
+    expect(res.body.sheets).toEqual([{ rows: [{ id: 11, ...MEASURE }, { id: 12, ...second }] }]);
   });
 
   it('keeps several sheets of one PTID separate and a sheet without measurements', async () => {
@@ -111,7 +111,7 @@ describe('GET /api/medicine/subjects/:subjectRef/measurements', () => {
 
     const res = await request(buildApp()).get(PATH).set('Authorization', ADMIN);
 
-    expect(res.body.sheets).toEqual([{ rows: [MEASURE] }, { rows: [] }]);
+    expect(res.body.sheets).toEqual([{ rows: [{ id: 11, ...MEASURE }] }, { rows: [] }]);
   });
 
   it('sends only approved fields and keeps null values', async () => {
@@ -120,7 +120,7 @@ describe('GET /api/medicine/subjects/:subjectRef/measurements', () => {
 
     const res = await request(buildApp()).get(PATH).set('Authorization', ADMIN);
 
-    expect(res.body.sheets[0].rows).toEqual([withNulls]);
+    expect(res.body.sheets[0].rows).toEqual([{ id: 11, ...withNulls }]);
   });
 
   it('answers an empty list (not an error) when there is no sheet', async () => {

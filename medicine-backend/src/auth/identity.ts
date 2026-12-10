@@ -7,6 +7,7 @@ import type { RolePermissions } from './roles.js';
 export interface MedicineIdentity {
   userId: number;
   role: string;
+  username?: string;
   permissions?: RolePermissions | undefined;
 }
 
@@ -18,12 +19,15 @@ const BEARER_PATTERN = /^Bearer ([A-Za-z0-9\-._~+/]+=*)$/;
 const readIdentity = (payload: unknown): MedicineIdentity | undefined => {
   if (typeof payload !== 'object' || payload === null) return undefined;
 
-  const { userId, role } = payload as { userId?: unknown; role?: unknown };
+  const { userId, role, username } = payload as { userId?: unknown; role?: unknown; username?: unknown };
   if (typeof userId !== 'number' || !Number.isSafeInteger(userId) || userId <= 0) return undefined;
   if (typeof role !== 'string') return undefined;
 
-  return { userId, role };
+  return typeof username === 'string' && username !== '' ? { userId, role, username } : { userId, role };
 };
+
+// Cột cán bộ chỉ chứa 50 ký tự; token cũ chưa có tên thì ghi mã người dùng
+export const signerName = (identity: MedicineIdentity) => identity.username?.slice(0, 50) ?? `web:${identity.userId}`;
 
 export const createJwtIdentityVerifier = (secret: string): VerifyIdentity => {
   return async (authorization) => {

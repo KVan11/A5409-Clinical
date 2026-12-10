@@ -7,9 +7,11 @@ import type { VerifyIdentity } from './auth/identity.js';
 import { errorCode, notFound, toErrorResponse } from './errors.js';
 import type { BasicInformationRepository } from './modules/basic-information/repository.js';
 import { createBasicInformationRouter } from './modules/basic-information/routes.js';
+import { createDemographicsEditRouter, type DemographicsEditor } from './modules/demographics/edit.js';
 import type { DemographicsRepository } from './modules/demographics/repository.js';
 import { createDemographicsRouter } from './modules/demographics/routes.js';
 import type { MeasurementsRepository } from './modules/measurements/repository.js';
+import { createMeasurementsEditRouter, type MeasurementsEditor } from './modules/measurements/edit.js';
 import { createMeasurementsRouter } from './modules/measurements/routes.js';
 import type { Prescription } from './modules/exports/prescription/excel.js';
 import { createPrescriptionRouter } from './modules/exports/prescription/routes.js';
@@ -29,6 +31,9 @@ export interface AppDependencies {
   measurements: MeasurementsRepository;
   visitSchedule: VisitScheduleExport;
   prescription: Prescription;
+  editor?: MeasurementsEditor;
+  demographicsEditor?: DemographicsEditor;
+  editablePtids?: string[];
 }
 
 export const createApp = ({
@@ -41,12 +46,15 @@ export const createApp = ({
   measurements,
   visitSchedule,
   prescription,
+  editor,
+  demographicsEditor,
+  editablePtids = [],
 }: AppDependencies) => {
   const app = express();
   app.disable('x-powered-by');
 
   // exposedHeaders: để frontend đọc được tên file Excel
-  app.use(cors({ origin: [frontendOrigin], methods: ['GET'], exposedHeaders: ['Content-Disposition'] }));
+  app.use(cors({ origin: [frontendOrigin], methods: ['GET', 'POST', 'PATCH', 'DELETE'], exposedHeaders: ['Content-Disposition'] }));
 
   // Không cần đăng nhập vì không có dữ liệu bệnh nhân
   app.get('/api/medicine/status', async (_req, res) => {
@@ -66,6 +74,12 @@ export const createApp = ({
   app.use('/api/medicine', createDemographicsRouter({ verifyIdentity, search, repository: demographics }));
   app.use('/api/medicine', createMeasurementsRouter({ verifyIdentity, search, repository: measurements }));
   app.use('/api/medicine', createVisitScheduleRouter({ verifyIdentity, search, visitSchedule }));
+
+  if (editor) app.use('/api/medicine', createMeasurementsEditRouter({ verifyIdentity, search, editor, editablePtids }));
+
+  if (demographicsEditor) {
+    app.use('/api/medicine', createDemographicsEditRouter({ verifyIdentity, search, editor: demographicsEditor, editablePtids }));
+  }
 
   app.use((_req, _res, next) => {
     next(notFound());
