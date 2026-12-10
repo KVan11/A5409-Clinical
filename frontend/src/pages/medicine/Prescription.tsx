@@ -1,19 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import exportApi from '../../api/exportApi';
-import { describeMedicineError, isMedicineForbidden, isMedicineNotFound } from '../../api/medicineApi';
+import { describeMedicineError, isMedicineNotFound } from '../../api/medicineApi';
 import prescriptionApi, { type PrescriptionPreview, type PrescriptionWeek } from '../../api/prescriptionApi';
 import searchApi from '../../api/searchApi';
+import LoadStatus, { ErrorRetry } from '../../components/medicine/LoadStatus';
 import MedicineLayout, { PageTitle } from '../../components/medicine/MedicineLayout';
 import { saveFile } from '../../components/medicine/saveFile';
+import SubjectSelect from '../../components/medicine/SubjectSelect';
+import useLoad from '../../components/medicine/useLoad';
 import usePermissions from '../../components/medicine/usePermissions';
-import type { SubjectCandidate } from '../../types/medicine';
-
-type ListState =
-  | { kind: 'loading' }
-  | { kind: 'loaded'; subjects: SubjectCandidate[]; weeks: PrescriptionWeek[] }
-  | { kind: 'denied' }
-  | { kind: 'failure'; message: string };
 
 type PreviewState =
   | { kind: 'loading' }
@@ -127,18 +123,7 @@ const PrescriptionForm = ({ subjectRef, weeks }: { subjectRef: string; weeks: Pr
         </p>
       )}
 
-      {preview.kind === 'failure' && (
-        <div role="alert" className="flex items-center justify-between gap-4 rounded-lg bg-red-50 p-3 text-red-700">
-          <span>{preview.message}</span>
-          <button
-            type="button"
-            onClick={retry}
-            className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white transition hover:bg-red-700"
-          >
-            Thử lại
-          </button>
-        </div>
-      )}
+      {preview.kind === 'failure' && <ErrorRetry message={preview.message} onRetry={retry} />}
 
       <div className="flex flex-wrap items-center gap-3">
         {can('export.prescription') && (
@@ -168,83 +153,34 @@ const PrescriptionForm = ({ subjectRef, weeks }: { subjectRef: string; weeks: Pr
 const Prescription = () => {
   const { subjectRef = '' } = useParams();
   const navigate = useNavigate();
-  const [list, setList] = useState<ListState>({ kind: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    Promise.all([searchApi.listSubjects(controller.signal), prescriptionApi.listWeeks(controller.signal)]).then(
-      ([subjects, weeks]) => {
-        if (!controller.signal.aborted) setList({ kind: 'loaded', subjects, weeks });
-      },
-      (error: unknown) => {
-        if (controller.signal.aborted) return;
-        setList(isMedicineForbidden(error) ? { kind: 'denied' } : { kind: 'failure', message: describeMedicineError(error) });
-      }
-    );
-    return () => controller.abort();
-  }, [attempt]);
-
-  const retry = () => {
-    setList({ kind: 'loading' });
-    setAttempt((value) => value + 1);
-  };
+  const load = useCallback(async (signal: AbortSignal) => {
+    const [subjects, weeks] = await Promise.all([searchApi.listSubjects(signal), prescriptionApi.listWeeks(signal)]);
+    return { subjects, weeks };
+  }, []);
+  const { state, retry } = useLoad(load);
 
   return (
     <MedicineLayout>
       <PageTitle section="Lâm sàng" title="Đơn thuốc (CLI-18)" description="Chọn PTID và tuần rồi in đơn thuốc nghiên cứu lâm sàng." />
 
-      {list.kind === 'loading' && (
-        <p role="status" className="text-slate-500">
-          Đang tải danh sách…
-        </p>
-      )}
+      <LoadStatus
+        state={state}
+        loading="Đang tải danh sách…"
+        denied="Tài khoản của bạn không có quyền dùng form đơn thuốc."
+        onRetry={retry}
+      />
 
-      {list.kind === 'denied' && (
-        <p role="alert" className="rounded-lg bg-amber-50 p-3 text-amber-800">
-          Tài khoản của bạn không có quyền dùng form đơn thuốc.
-        </p>
-      )}
-
-      {list.kind === 'failure' && (
-        <div role="alert" className="flex items-center justify-between gap-4 rounded-lg bg-red-50 p-3 text-red-700">
-          <span>{list.message}</span>
-          <button
-            type="button"
-            onClick={retry}
-            className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white transition hover:bg-red-700"
-          >
-            Thử lại
-          </button>
-        </div>
-      )}
-
-      {list.kind === 'loaded' && (
+      {state.kind === 'loaded' && (
         <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-6">
           <h2 className="text-lg font-semibold text-slate-900">CLI-18: ĐƠN THUỐC</h2>
           <div>
             <label htmlFor="ptid-select" className="mb-2 block font-semibold text-slate-900">
               PTID:
             </label>
-            <select
-              id="ptid-select"
-              value={subjectRef}
-              onChange={(event) => navigate(`/medicine/prescription/${event.target.value}`)}
-              className={fieldClass}
-            >
-              <option value="" disabled>
-                — Chọn PTID —
-              </option>
-              {list.subjects.map((item, index) => (
-                // subjectRef có thể trùng (một PTID nhiều dòng)
-                <option key={`${item.subjectRef}-${index}`} value={item.subjectRef}>
-                  {item.ptid ?? '—'} – {item.ten ?? '—'}
-                </option>
-              ))}
-            </select>
+            <SubjectSelect subjects={state.data.subjects} value={subjectRef} onChange={(ref) => navigate(`/medicine/prescription/${ref}`)} />
           </div>
 
-          {subjectRef !== '' && <PrescriptionForm key={subjectRef} subjectRef={subjectRef} weeks={list.weeks} />}
+          {subjectRef !== '' && <PrescriptionForm key={subjectRef} subjectRef={subjectRef} weeks={state.data.weeks} />}
         </section>
       )}
     </MedicineLayout>

@@ -1,16 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { describeMedicineError, isMedicineForbidden } from '../../api/medicineApi';
 import searchApi from '../../api/searchApi';
+import LoadStatus from '../../components/medicine/LoadStatus';
+import useLoad from '../../components/medicine/useLoad';
 import MedicineLayout, { PageTitle } from '../../components/medicine/MedicineLayout';
 import type { SubjectCandidate } from '../../types/medicine';
 import { applySubjectFilter, parseSubjectFilter } from './subjectFilter';
-
-type ListState =
-  | { kind: 'loading' }
-  | { kind: 'loaded'; items: SubjectCandidate[] }
-  | { kind: 'denied' }
-  | { kind: 'failure'; message: string };
 
 const PTID_HINT =
   'PTID gồm 7 chữ số (chữ số đầu từ 1 đến 9) và 1 chữ cái in hoa, ví dụ 1234567A. Hãy nhập phần đầu của PTID.';
@@ -18,28 +13,8 @@ const PTID_HINT =
 // Danh sách người tham gia
 const SubjectSearch = () => {
   const navigate = useNavigate();
-  const [list, setList] = useState<ListState>({ kind: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const { state, retry } = useLoad(searchApi.listSubjects);
   const [filterText, setFilterText] = useState('');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    searchApi.listSubjects(controller.signal).then(
-      (items) => {
-        if (!controller.signal.aborted) setList({ kind: 'loaded', items });
-      },
-      (error: unknown) => {
-        if (controller.signal.aborted) return;
-        setList(isMedicineForbidden(error) ? { kind: 'denied' } : { kind: 'failure', message: describeMedicineError(error) });
-      }
-    );
-    return () => controller.abort();
-  }, [attempt]);
-
-  const retry = () => {
-    setList({ kind: 'loading' });
-    setAttempt((value) => value + 1);
-  };
 
   const filter = parseSubjectFilter(filterText);
 
@@ -47,43 +22,25 @@ const SubjectSearch = () => {
     <MedicineLayout>
       <PageTitle section="Lâm sàng" title="Người tham gia" />
 
-      {list.kind === 'loading' && (
-        <p role="status" className="rounded-xl bg-white p-4 text-slate-600">
-          Đang tải danh sách người tham gia…
-        </p>
-      )}
+      <LoadStatus
+        state={state}
+        loading="Đang tải danh sách người tham gia…"
+        denied="Tài khoản của bạn không có quyền xem danh sách người tham gia."
+        onRetry={retry}
+      />
 
-      {list.kind === 'denied' && (
-        <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-800">
-          Tài khoản của bạn không có quyền xem danh sách người tham gia.
-        </p>
-      )}
-
-      {list.kind === 'failure' && (
-        <div role="alert" className="flex items-center justify-between gap-4 rounded-xl bg-red-50 p-4 text-red-700">
-          <span>{list.message}</span>
-          <button
-            type="button"
-            onClick={retry}
-            className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white transition hover:bg-red-700"
-          >
-            Thử lại
-          </button>
-        </div>
-      )}
-
-      {list.kind === 'loaded' && list.items.length === 0 && (
+      {state.kind === 'loaded' && state.data.length === 0 && (
         <p role="status" className="rounded-xl bg-white p-4 text-slate-600">
           Chưa có người tham gia nào.
         </p>
       )}
 
-      {list.kind === 'loaded' && list.items.length > 0 && (
+      {state.kind === 'loaded' && state.data.length > 0 && (
         <SubjectTable
-          items={list.items}
+          items={state.data}
           filterText={filterText}
           onFilterChange={setFilterText}
-          visible={applySubjectFilter(list.items, filter)}
+          visible={applySubjectFilter(state.data, filter)}
           filter={filter}
           onSelect={(subjectRef) => navigate(`/medicine/subjects/${subjectRef}`)}
         />
