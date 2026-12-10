@@ -50,13 +50,13 @@ beforeEach(() => {
 const authorizationOf = (index: number) => requests[index]!.headers.Authorization;
 
 describe('medicineApi.checkAccess', () => {
-  const GRANTED = { status: 200, data: { access: 'granted' } };
+  const GRANTED = { status: 200, data: { access: 'granted', allowed: ['subject.search'] } };
 
   it('sends the stored Auth access token to the Medicine access endpoint', async () => {
     localStorage.setItem('token', 'access-1');
     reply = GRANTED;
 
-    await expect(medicineApi.checkAccess()).resolves.toBeUndefined();
+    await expect(medicineApi.checkAccess()).resolves.toEqual(['subject.search']);
 
     expect(requests).toHaveLength(1);
     expect(requests[0]!.url).toBe('/access');

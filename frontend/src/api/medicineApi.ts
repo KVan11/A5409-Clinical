@@ -57,10 +57,12 @@ const medicineApi = {
     return res.data;
   },
 
-  // Kiểm tra quyền vào Medicine
+  // Kiểm tra quyền vào Medicine, trả về các thao tác được phép
   checkAccess: async (signal?: AbortSignal) => {
     const res = await protectedGet('/access', signal);
-    if ((res.data as { access?: unknown } | null)?.access !== 'granted') throw new InvalidMedicineResponse();
+    const data = res.data as { access?: unknown; allowed?: unknown } | null;
+    if (data?.access !== 'granted' || !Array.isArray(data.allowed)) throw new InvalidMedicineResponse();
+    return data.allowed as string[];
   },
 };
 

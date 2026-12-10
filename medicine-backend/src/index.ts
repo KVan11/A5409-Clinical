@@ -19,6 +19,7 @@ import { createVisitScheduleExport } from './modules/exports/visit-schedule/exce
 import { createVisitScheduleRepository } from './modules/exports/visit-schedule/repository.js';
 import { createSearchRepository } from './modules/search/repository.js';
 import { createSearchService } from './modules/search/service.js';
+import { createRoleRepository, withRolePermissions } from './auth/roles.js';
 
 export interface RunningServer {
   port: number;
@@ -42,7 +43,7 @@ export const startServer = async ({ config, db }: { config: MedicineConfig; db: 
   });
   const app = createApp({
     checkDatabase: () => db.checkConnection(),
-    verifyIdentity: createJwtIdentityVerifier(config.jwtSecret),
+    verifyIdentity: withRolePermissions(createJwtIdentityVerifier(config.jwtSecret), createRoleRepository(db.pool)),
     frontendOrigin: config.frontendOrigin,
     search,
     basicInformation: createBasicInformationRepository(db.pool),

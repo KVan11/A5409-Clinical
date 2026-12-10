@@ -4,10 +4,12 @@ import DemographicsCard from '../../components/medicine/DemographicsCard';
 import MedicineLayout, { PageTitle } from '../../components/medicine/MedicineLayout';
 import SubjectContext from '../../components/medicine/SubjectContext';
 import VisitScheduleExportButton from '../../components/medicine/VisitScheduleExportButton';
+import usePermissions from '../../components/medicine/usePermissions';
 
 // Chi tiết một người tham gia
 const SubjectOverview = () => {
   const { subjectRef = '' } = useParams();
+  const can = usePermissions();
 
   return (
     <MedicineLayout>
@@ -17,14 +19,16 @@ const SubjectOverview = () => {
         {(subject) => (
           <div className="space-y-6">
             {/* key: đổi người thì tải lại từ đầu */}
-            <BasicInformationCard key={subject.subjectRef} subject={subject} />
-            <DemographicsCard key={`dem01-${subject.subjectRef}`} subjectRef={subject.subjectRef} />
-            <section aria-labelledby="forms-heading" className="rounded-xl border border-slate-200 bg-white p-6">
-              <h2 id="forms-heading" className="mb-4 text-lg font-semibold text-slate-900">
-                Biểu mẫu
-              </h2>
-              <VisitScheduleExportButton subjectRef={subject.subjectRef} />
-            </section>
+            {can('basicInformation.view') && <BasicInformationCard key={subject.subjectRef} subject={subject} />}
+            {can('demographics.view') && <DemographicsCard key={`dem01-${subject.subjectRef}`} subjectRef={subject.subjectRef} />}
+            {can('export.visitSchedule') && (
+              <section aria-labelledby="forms-heading" className="rounded-xl border border-slate-200 bg-white p-6">
+                <h2 id="forms-heading" className="mb-4 text-lg font-semibold text-slate-900">
+                  Biểu mẫu
+                </h2>
+                <VisitScheduleExportButton subjectRef={subject.subjectRef} />
+              </section>
+            )}
           </div>
         )}
       </SubjectContext>

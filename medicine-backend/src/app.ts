@@ -2,7 +2,7 @@
 
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { requireAccess } from './auth/access.js';
+import { allowedOperations, requireAccess } from './auth/access.js';
 import type { VerifyIdentity } from './auth/identity.js';
 import { errorCode, notFound, toErrorResponse } from './errors.js';
 import type { BasicInformationRepository } from './modules/basic-information/repository.js';
@@ -57,7 +57,7 @@ export const createApp = ({
 
   app.get('/api/medicine/access', requireAccess(verifyIdentity, 'medicine.enter'), (_req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.json({ access: 'granted' });
+    res.json({ access: 'granted', allowed: allowedOperations(res.locals.identity) });
   });
 
   app.use('/api/medicine', createSearchRouter({ verifyIdentity, search }));

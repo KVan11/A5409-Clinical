@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
+import { createTestVerifier, FULL_ACCESS } from './test-verifier.js';
 import { createApp } from '../src/app.js';
 import { isAllowed, type MedicineOperation } from '../src/auth/access.js';
 import { createJwtIdentityVerifier } from '../src/auth/identity.js';
@@ -80,28 +81,28 @@ describe('createJwtIdentityVerifier', () => {
   });
 });
 
-describe('isAllowed (T017: ADMIN only, same rule for all M2 operations)', () => {
+describe('isAllowed', () => {
   const operations: MedicineOperation[] = ['medicine.enter', 'subject.search', 'subject.view'];
 
   it.each(operations)('allows ADMIN to %s', (operation) => {
-    expect(isAllowed({ userId: 1, role: 'ADMIN' }, operation)).toBe(true);
+    expect(isAllowed({ userId: 1, role: 'ADMIN', permissions: FULL_ACCESS }, operation)).toBe(true);
   });
 
-  it.each(['USER', 'GUEST', 'admin', ' ADMIN', 'ADMIN ', ''])('denies role %j for every operation', (role) => {
+  it('denies a role that is not in the Roles table', () => {
     for (const operation of operations) {
-      expect(isAllowed({ userId: 1, role }, operation)).toBe(false);
+      expect(isAllowed({ userId: 1, role: 'USER' }, operation)).toBe(false);
     }
   });
 
   it.each(['subject.update', 'export.download', 'toString', '__proto__'])('denies unknown operation %j', (operation) => {
-    expect(isAllowed({ userId: 1, role: 'ADMIN' }, operation as MedicineOperation)).toBe(false);
+    expect(isAllowed({ userId: 1, role: 'ADMIN', permissions: FULL_ACCESS }, operation as MedicineOperation)).toBe(false);
   });
 });
 
 describe('GET /api/medicine/access', () => {
   const app = createApp({
     checkDatabase: async () => {},
-    verifyIdentity: createJwtIdentityVerifier(SECRET),
+    verifyIdentity: createTestVerifier(SECRET),
     frontendOrigin: FRONTEND_ORIGIN,
     search: {
       listSubjects: async () => [],
@@ -145,7 +146,7 @@ describe('GET /api/medicine/access', () => {
     const res = await request(app).get('/api/medicine/access').set('Authorization', bearer(token));
 
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ access: 'granted' });
+    expect(res.body).toEqual({ access: 'granted', allowed: expect.arrayContaining(['subject.search', 'export.prescription']) });
     expect(res.headers['cache-control']).toBe('no-store');
     expect(res.text).not.toContain(token);
   });

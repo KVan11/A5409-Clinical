@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createTestVerifier } from '../../test-verifier.js';
 import { createApp } from '../../../src/app.js';
 import { createJwtIdentityVerifier } from '../../../src/auth/identity.js';
 import { defaultPythonCommand } from '../../../src/config.js';
@@ -31,7 +32,7 @@ let pool: { query: ReturnType<typeof vi.fn> };
 const buildApp = (visitSchedule = createVisitScheduleExport({ repository: createVisitScheduleRepository(pool), python: PYTHON })) =>
   createApp({
     checkDatabase: async () => {},
-    verifyIdentity: createJwtIdentityVerifier(SECRET),
+    verifyIdentity: createTestVerifier(SECRET),
     frontendOrigin: FRONTEND_ORIGIN,
     search: search as unknown as SearchService,
     basicInformation: {

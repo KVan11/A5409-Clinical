@@ -6,6 +6,7 @@ import prescriptionApi, { type PrescriptionPreview, type PrescriptionWeek } from
 import searchApi from '../../api/searchApi';
 import MedicineLayout, { PageTitle } from '../../components/medicine/MedicineLayout';
 import { saveFile } from '../../components/medicine/saveFile';
+import usePermissions from '../../components/medicine/usePermissions';
 import type { SubjectCandidate } from '../../types/medicine';
 
 type ListState =
@@ -61,6 +62,8 @@ const PrescriptionForm = ({ subjectRef, weeks }: { subjectRef: string; weeks: Pr
     setPreview({ kind: 'loading' });
     setAttempt((value) => value + 1);
   };
+
+  const can = usePermissions();
 
   const printPrescription = async () => {
     if (weekId === null) return;
@@ -138,15 +141,19 @@ const PrescriptionForm = ({ subjectRef, weeks }: { subjectRef: string; weeks: Pr
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={printPrescription}
-          disabled={weekId === null || print.kind === 'pending'}
-          className="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {print.kind === 'pending' ? 'Đang tạo file…' : 'In Đơn thuốc nghiên cứu lâm sàng'}
-        </button>
-        {weekId === null && <span className="text-sm text-slate-500">Chọn tuần để in.</span>}
+        {can('export.prescription') && (
+          <>
+            <button
+              type="button"
+              onClick={printPrescription}
+              disabled={weekId === null || print.kind === 'pending'}
+              className="rounded-lg bg-green-600 px-4 py-2 font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {print.kind === 'pending' ? 'Đang tạo file…' : 'In Đơn thuốc nghiên cứu lâm sàng'}
+            </button>
+            {weekId === null && <span className="text-sm text-slate-500">Chọn tuần để in.</span>}
+          </>
+        )}
         {print.kind === 'failure' && (
           <p role="alert" className="text-sm text-red-700">
             {print.message}

@@ -50,7 +50,7 @@ beforeEach(() => {
 
 describe('MedicineWorkspace access', () => {
   it('checks access first, then shows only the "Khu vực làm việc" heading', async () => {
-    const access = deferred<void>();
+    const access = deferred<string[]>();
     checkAccess.mockReturnValue(access.promise);
 
     renderWorkspace();
@@ -58,7 +58,7 @@ describe('MedicineWorkspace access', () => {
     expect(screen.getByRole('heading', { name: 'Khu vực làm việc' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Đang kiểm tra quyền truy cập');
 
-    await act(async () => access.resolve());
+    await act(async () => access.resolve([]));
 
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -79,7 +79,7 @@ describe('MedicineWorkspace access', () => {
   it('shows a server error during the access check distinctly and lets the user retry', async () => {
     checkAccess
       .mockRejectedValueOnce(httpError(500, 'Đã xảy ra lỗi hệ thống.'))
-      .mockResolvedValueOnce(undefined);
+      .mockResolvedValueOnce([]);
 
     renderWorkspace();
 
@@ -106,7 +106,7 @@ describe('MedicineWorkspace access', () => {
 
 describe('App routes', () => {
   it('opens the protected Medicine area at /medicine', async () => {
-    checkAccess.mockResolvedValue(undefined);
+    checkAccess.mockResolvedValue([]);
     window.history.pushState({}, '', '/medicine');
 
     render(<App />);

@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createTestVerifier } from '../../test-verifier.js';
 import { createApp } from '../../../src/app.js';
 import { createJwtIdentityVerifier } from '../../../src/auth/identity.js';
 import { defaultPythonCommand } from '../../../src/config.js';
@@ -32,7 +33,7 @@ const unused = {
 const buildApp = () =>
   createApp({
     checkDatabase: async () => {},
-    verifyIdentity: createJwtIdentityVerifier(SECRET),
+    verifyIdentity: createTestVerifier(SECRET),
     frontendOrigin: 'http://localhost:5173',
     search: search as unknown as SearchService,
     basicInformation: unused,

@@ -2,10 +2,12 @@
 
 import jwt from 'jsonwebtoken';
 import { unauthenticated } from '../errors.js';
+import type { RolePermissions } from './roles.js';
 
 export interface MedicineIdentity {
   userId: number;
   role: string;
+  permissions?: RolePermissions | undefined;
 }
 
 // Nhận header Authorization, trả về người dùng hoặc ném lỗi 401
