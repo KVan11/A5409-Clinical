@@ -29,6 +29,7 @@ const isSheet = (value: unknown): value is { rows: Measurement[] } =>
 
 // Chỉ giữ các trường đã duyệt
 const toMeasurement = (row: Measurement): Measurement => ({
+  ...(typeof row.id === 'number' ? { id: row.id } : {}),
   tuan: row.tuan,
   ngay: row.ngay,
   canNang: row.canNang,

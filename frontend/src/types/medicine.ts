@@ -44,6 +44,7 @@ export interface Demographics {
 
 // Một lần đo của bảng dấu hiệu sống CLI-06; ngày dạng 'YYYY-MM-DD'
 export interface Measurement {
+  id?: number;
   tuan: string | null;
   ngay: string | null;
   canNang: number | null;
