@@ -54,8 +54,6 @@ export const startServer = async ({ config, db }: { config: MedicineConfig; db: 
     visitSchedule,
     editor: createMeasurementsEditor(db.pool),
     demographicsEditor: createDemographicsEditor(db.pool),
-    // Chỉ các PTID này được sửa; * là tất cả, để trống thì không ai
-    editablePtids: (process.env.MEDICINE_EDIT_PTID ?? '').split(',').map((p) => p.trim()).filter(Boolean),
     prescription: createPrescription({
       repository: createPrescriptionRepository(db.pool),
       python: config.pythonCommand,

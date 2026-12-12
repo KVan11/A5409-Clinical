@@ -33,7 +33,6 @@ export interface AppDependencies {
   prescription: Prescription;
   editor?: MeasurementsEditor;
   demographicsEditor?: DemographicsEditor;
-  editablePtids?: string[];
 }
 
 export const createApp = ({
@@ -48,7 +47,6 @@ export const createApp = ({
   prescription,
   editor,
   demographicsEditor,
-  editablePtids = [],
 }: AppDependencies) => {
   const app = express();
   app.disable('x-powered-by');
@@ -75,10 +73,10 @@ export const createApp = ({
   app.use('/api/medicine', createMeasurementsRouter({ verifyIdentity, search, repository: measurements }));
   app.use('/api/medicine', createVisitScheduleRouter({ verifyIdentity, search, visitSchedule }));
 
-  if (editor) app.use('/api/medicine', createMeasurementsEditRouter({ verifyIdentity, search, editor, editablePtids }));
+  if (editor) app.use('/api/medicine', createMeasurementsEditRouter({ verifyIdentity, search, editor }));
 
   if (demographicsEditor) {
-    app.use('/api/medicine', createDemographicsEditRouter({ verifyIdentity, search, editor: demographicsEditor, editablePtids }));
+    app.use('/api/medicine', createDemographicsEditRouter({ verifyIdentity, search, editor: demographicsEditor }));
   }
 
   app.use((_req, _res, next) => {

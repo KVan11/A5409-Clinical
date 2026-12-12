@@ -113,17 +113,15 @@ export const createDemographicsEditRouter = ({
   verifyIdentity,
   search,
   editor,
-  editablePtids,
 }: {
   verifyIdentity: VerifyIdentity;
   search: SearchService;
   editor: DemographicsEditor;
-  editablePtids: string[];
 }) => {
   const router = Router();
   const base = '/subjects/:subjectRef/demographics';
 
-  const { editableSubject, requireSubject } = createSubjectGuard(search, editablePtids);
+  const { editableSubject, requireSubject } = createSubjectGuard(search);
 
   router.get(`${base}/editable`, requireAccess(verifyIdentity, 'demographics.view'), async (req, res) => {
     const ptid = await editableSubject(req.params.subjectRef);

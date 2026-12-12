@@ -191,17 +191,15 @@ export const createMeasurementsEditRouter = ({
   verifyIdentity,
   search,
   editor,
-  editablePtids,
 }: {
   verifyIdentity: VerifyIdentity;
   search: SearchService;
   editor: MeasurementsEditor;
-  editablePtids: string[];
 }) => {
   const router = Router();
   const access = requireAccess(verifyIdentity, 'measurements.edit');
 
-  const { editableSubject, requireSubject } = createSubjectGuard(search, editablePtids);
+  const { editableSubject, requireSubject } = createSubjectGuard(search);
 
   router.get('/subjects/:subjectRef/measurements/editable', requireAccess(verifyIdentity, 'measurements.view'), async (req, res) => {
     const ptid = await editableSubject(req.params.subjectRef);

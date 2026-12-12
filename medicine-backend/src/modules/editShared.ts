@@ -29,14 +29,11 @@ export const readId = (value: unknown, message: string) => {
   return Number(value);
 };
 
-// PTID phải có trong MEDICINE_EDIT_PTID; ghi * là sửa được mọi người
-export const createSubjectGuard = (search: SearchService, editablePtids: string[]) => {
-  // PTID lấy từ database; không được sửa thì trả null
-  const editableSubject = async (subjectRef: unknown) => {
-    const subject = await search.getSubject(typeof subjectRef === 'string' ? subjectRef : '');
-    const { ptid } = subject;
-    return ptid !== null && (editablePtids.includes('*') || editablePtids.includes(ptid)) ? ptid : null;
-  };
+// Quyền theo bảng Roles kiểm tra ở router; ở đây chỉ cần người tham gia có PTID
+export const createSubjectGuard = (search: SearchService) => {
+  // PTID lấy từ database; không có thì trả null
+  const editableSubject = async (subjectRef: unknown) =>
+    (await search.getSubject(typeof subjectRef === 'string' ? subjectRef : '')).ptid;
   const requireSubject = async (subjectRef: unknown) => {
     const ptid = await editableSubject(subjectRef);
     if (ptid === null) throw forbidden();
