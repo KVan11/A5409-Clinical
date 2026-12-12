@@ -34,3 +34,19 @@ describe('Medicine sidebar permissions', () => {
     expect(screen.queryByRole('link', { name: 'Dấu hiệu sống (CLI-06)' })).not.toBeInTheDocument();
   });
 });
+
+describe('Medicine permissions cache', () => {
+  it('asks once for the same login and shows the menu at once next time', async () => {
+    localStorage.setItem('token', 'cache-test');
+    checkAccess.mockReset().mockResolvedValue(['measurements.view']);
+
+    const first = renderLayout();
+    await screen.findByRole('link', { name: 'Dấu hiệu sống (CLI-06)' });
+    first.unmount();
+    renderLayout();
+
+    expect(screen.getByRole('link', { name: 'Dấu hiệu sống (CLI-06)' })).toBeInTheDocument();
+    expect(checkAccess).toHaveBeenCalledOnce();
+    localStorage.clear();
+  });
+});

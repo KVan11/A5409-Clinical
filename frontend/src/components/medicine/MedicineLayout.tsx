@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import authApi from '../../api/authApi';
 import { clearAuthSession, getRefreshToken } from '../../api/authStorage';
@@ -125,7 +125,9 @@ export const PageTitle = ({ section, title, description }: { section: string; ti
   </div>
 );
 
-const MedicineLayout = ({ children }: { children: ReactNode }) => (
+const InsideLayout = createContext(false);
+
+const Frame = ({ children }: { children: ReactNode }) => (
   <div className="flex min-h-screen flex-col bg-slate-50">
     <header className="flex items-center justify-between border-b border-slate-200 bg-white px-8 py-4 text-sm font-semibold">
       <Link to="/medicine" className="text-xl font-bold text-slate-900">
@@ -139,5 +141,15 @@ const MedicineLayout = ({ children }: { children: ReactNode }) => (
     </div>
   </div>
 );
+
+// Đã nằm trong khung chung (App.tsx) thì chỉ hiện nội dung, để menu đứng yên khi đổi trang
+const MedicineLayout = ({ children }: { children: ReactNode }) => {
+  if (useContext(InsideLayout)) return <>{children}</>;
+  return (
+    <InsideLayout.Provider value>
+      <Frame>{children}</Frame>
+    </InsideLayout.Provider>
+  );
+};
 
 export default MedicineLayout;
