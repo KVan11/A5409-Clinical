@@ -67,7 +67,7 @@ flowchart LR
 
 1. Người dùng đăng nhập qua Auth API và nhận access token cùng refresh token.
 2. Frontend gửi access token trong header `Authorization: Bearer <token>` khi gọi API được bảo vệ.
-3. Medicine xác minh chữ ký JWT bằng khóa dùng chung với Auth, sau đó kiểm tra role.
+3. Medicine xác minh chữ ký JWT bằng khóa dùng chung với Auth, sau đó tra role đó trong bảng `Roles` của Medicine để lấy quyền.
 4. Khi gặp lỗi `401`, frontend thử làm mới access token và gửi lại yêu cầu một lần.
 
 Access token có thời hạn **15 phút**; refresh token có thời hạn **7 ngày**. Auth chỉ lưu bản băm SHA-256 của refresh token trong database và thay token sau mỗi lần làm mới thành công.
@@ -156,8 +156,8 @@ npx prisma db push
 Với database phát triển mới, cần chuẩn bị dữ liệu role trong database:
 
 - Tạo role có `id = 2`, ví dụ tên `USER`: đăng ký và tạo tài khoản qua nhà cung cấp hiện gán `role_id = 2`.
-- Tạo một role có tên chính xác `ADMIN` nếu cần truy cập Medicine.
-- Sau khi đăng ký tài khoản thử nghiệm, gán `role_id` của tài khoản đó sang role `ADMIN`, rồi đăng nhập lại để nhận token chứa role mới.
+- Tạo role có tên **trùng chính xác** với cột `Name` trong bảng `Roles` của Medicine (ví dụ `Admin`) nếu cần truy cập Medicine.
+- Sau khi đăng ký tài khoản thử nghiệm, gán `role_id` của tài khoản đó sang role đó, rồi đăng nhập lại để nhận token chứa role mới.
 
 ### 5. Chạy ba ứng dụng
 
@@ -195,7 +195,7 @@ Frontend gọi Auth qua Vite proxy `/api` đến cổng `3000`; Medicine đượ
 ### 6. Thử luồng sử dụng
 
 1. Mở giao diện, đăng ký và đăng nhập bằng email/mật khẩu.
-2. Dùng tài khoản có role `ADMIN` để mở `/medicine`.
+2. Dùng tài khoản có role được cấp quyền trong bảng `Roles` để mở `/medicine`.
 3. Vào danh sách người tham gia, tìm PTID và mở trang chi tiết để xem thông tin cơ bản, DEM-01 hoặc tải lịch hẹn.
 4. Vào **Dấu hiệu sống (CLI-06)** để xem theo PTID hoặc xem toàn bộ.
 5. Vào **Đơn thuốc (CLI-18)**, chọn người tham gia và tuần, rồi tải file Excel.
@@ -219,7 +219,7 @@ Xem request/response chi tiết tại Swagger UI khi Auth backend đang chạy.
 
 ### Medicine · `/api/medicine`
 
-Tất cả endpoint dưới đây, trừ `/status`, yêu cầu Bearer JWT hợp lệ và role `ADMIN`.
+Tất cả endpoint dưới đây, trừ `/status`, yêu cầu Bearer JWT hợp lệ và quyền tương ứng trong bảng `Roles` (mức quyền: Xem 1, Xóa 2, Sửa 4, Thêm 8).
 
 | Phương thức | Endpoint | Chức năng |
 | --- | --- | --- |
@@ -275,7 +275,7 @@ Sau build, hai backend có thể chạy bằng `npm start` trong thư mục tư�
 | Auth dừng khi khởi động | `JWT_SECRET` đã được điền trong `backend/.env` |
 | Đăng ký lỗi quan hệ role | Bảng `Role` đã có bản ghi `id = 2` |
 | Medicine trả `401` | Token còn hiệu lực và hai khóa JWT trùng nhau |
-| Medicine trả `403` | Tài khoản có role chính xác `ADMIN`; đăng nhập lại sau khi đổi role |
+| Medicine trả `403` | Tên role trùng cột `Name` trong `Roles` và có quyền cho thao tác đó; đăng nhập lại sau khi đổi role |
 | Medicine trả `503` | URL kết nối, PostgreSQL và các bảng/view cần thiết |
 | Xuất Excel thất bại | Lệnh `MEDICINE_PYTHON`, thư viện lxml và file mẫu trong `templates/` |
 | Xuất đơn thuốc trả `422` | Thông báo dữ liệu còn thiếu trong phản hồi API, chẳng hạn SID |
