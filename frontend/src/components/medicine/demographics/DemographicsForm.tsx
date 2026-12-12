@@ -1,8 +1,8 @@
-import type { DemographicsItem } from '../../types/medicine';
-import Checkbox from './Checkbox';
+import type { DemographicsItem } from '../../../types/medicine';
+import Checkbox from '../shared/Checkbox';
 import { QUESTIONS } from './demographicsQuestions';
-import { formatDate } from './format';
-import TextField from './TextField';
+import { formatDate } from '../shared/format';
+import TextField from '../shared/TextField';
 
 type Change = (field: string, value: string | boolean) => void;
 

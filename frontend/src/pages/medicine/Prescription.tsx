@@ -4,12 +4,12 @@ import exportApi from '../../api/exportApi';
 import { describeMedicineError, isMedicineNotFound } from '../../api/medicineApi';
 import prescriptionApi, { type PrescriptionPreview, type PrescriptionWeek } from '../../api/prescriptionApi';
 import searchApi from '../../api/searchApi';
-import LoadStatus, { ErrorRetry } from '../../components/medicine/LoadStatus';
-import MedicineLayout, { PageTitle } from '../../components/medicine/MedicineLayout';
-import { saveFile } from '../../components/medicine/saveFile';
-import SubjectSelect from '../../components/medicine/SubjectSelect';
-import useLoad from '../../components/medicine/useLoad';
-import usePermissions from '../../components/medicine/usePermissions';
+import LoadStatus, { ErrorRetry } from '../../components/medicine/shared/LoadStatus';
+import MedicineLayout, { PageTitle } from '../../components/medicine/layout/MedicineLayout';
+import { saveFile } from '../../components/medicine/shared/saveFile';
+import SubjectSelect from '../../components/medicine/subject/SubjectSelect';
+import useLoad from '../../components/medicine/shared/useLoad';
+import usePermissions from '../../components/medicine/shared/usePermissions';
 
 type PreviewState =
   | { kind: 'loading' }

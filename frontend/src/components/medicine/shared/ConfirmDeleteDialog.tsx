@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { describeMedicineError } from '../../api/medicineApi';
+import { describeMedicineError } from '../../../api/medicineApi';
 
 // Pop-up xác nhận xóa; chỉ đóng khi xóa xong hoặc bấm Hủy
 const ConfirmDeleteDialog = ({

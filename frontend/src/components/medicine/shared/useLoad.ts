@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { describeMedicineError, isMedicineForbidden } from '../../api/medicineApi';
+import { describeMedicineError, isMedicineForbidden } from '../../../api/medicineApi';
 
 export type LoadState<T> =
   | { kind: 'loading' }

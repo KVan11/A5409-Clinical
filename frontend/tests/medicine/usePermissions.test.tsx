@@ -2,10 +2,10 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import medicineApi from '../../src/api/medicineApi';
-import MedicineLayout from '../../src/components/medicine/MedicineLayout';
+import MedicineLayout from '../../src/components/medicine/layout/MedicineLayout';
 
 // Test ẩn menu theo quyền, dùng hook thật
-vi.unmock('../../src/components/medicine/usePermissions');
+vi.unmock('../../src/components/medicine/shared/usePermissions');
 vi.mock('../../src/api/medicineApi', () => ({ default: { checkAccess: vi.fn() } }));
 const checkAccess = vi.mocked(medicineApi.checkAccess);
 

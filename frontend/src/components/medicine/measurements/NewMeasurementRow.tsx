@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import type { FieldValue } from '../../api/measurementsEditApi';
-import { describeMedicineError } from '../../api/medicineApi';
+import type { FieldValue } from '../../../api/measurementsEditApi';
+import { describeMedicineError } from '../../../api/medicineApi';
 
 // Theo đúng thứ tự cột của bảng; null là ô ":" không nhập
 const COLUMNS = [

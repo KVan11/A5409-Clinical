@@ -1,14 +1,14 @@
 import { useCallback, useState } from 'react';
-import demographicsApi from '../../api/demographicsApi';
-import demographicsEditApi from '../../api/demographicsEditApi';
-import ConfirmDeleteDialog from './ConfirmDeleteDialog';
+import demographicsApi from '../../../api/demographicsApi';
+import demographicsEditApi from '../../../api/demographicsEditApi';
+import ConfirmDeleteDialog from '../shared/ConfirmDeleteDialog';
 import DemographicsAutoSave from './DemographicsAutoSave';
 import DemographicsEditor from './DemographicsEditor';
 import DemographicsForm from './DemographicsForm';
-import EditToggle from './EditToggle';
-import LoadStatus from './LoadStatus';
-import useLoad from './useLoad';
-import usePermissions from './usePermissions';
+import EditToggle from '../shared/EditToggle';
+import LoadStatus from '../shared/LoadStatus';
+import useLoad from '../shared/useLoad';
+import usePermissions from '../shared/usePermissions';
 
 // Phiếu nhân khẩu học DEM-01 của người tham gia đang chọn
 const DemographicsCard = ({ subjectRef, onSaved }: { subjectRef: string; onSaved?: () => void }) => {

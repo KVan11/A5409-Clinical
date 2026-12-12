@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import type { FormValues } from '../../api/demographicsEditApi';
-import { describeMedicineError } from '../../api/medicineApi';
-import type { DemographicsItem } from '../../types/medicine';
-import { primaryButton } from './buttons';
+import type { FormValues } from '../../../api/demographicsEditApi';
+import { describeMedicineError } from '../../../api/medicineApi';
+import type { DemographicsItem } from '../../../types/medicine';
+import { primaryButton } from '../shared/buttons';
 import DemographicsForm from './DemographicsForm';
 
 // Phiếu trống: điền đủ rồi bấm Lưu

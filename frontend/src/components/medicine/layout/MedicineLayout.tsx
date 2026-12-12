@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import authApi from '../../api/authApi';
-import { clearAuthSession, getRefreshToken } from '../../api/authStorage';
-import usePermissions from './usePermissions';
+import authApi from '../../../api/authApi';
+import { clearAuthSession, getRefreshToken } from '../../../api/authStorage';
+import usePermissions from '../shared/usePermissions';
 
 // Tên hiển thị của người đang đăng nhập (chỉ để hiển thị, không dùng để phân quyền)
 const displayName = () => {

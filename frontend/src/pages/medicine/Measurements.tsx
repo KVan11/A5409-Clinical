@@ -1,11 +1,11 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import searchApi from '../../api/searchApi';
-import LoadStatus from '../../components/medicine/LoadStatus';
-import MeasurementsCard from '../../components/medicine/MeasurementsCard';
-import MedicineLayout, { PageTitle } from '../../components/medicine/MedicineLayout';
-import SubjectContext from '../../components/medicine/SubjectContext';
-import SubjectSelect from '../../components/medicine/SubjectSelect';
-import useLoad from '../../components/medicine/useLoad';
+import LoadStatus from '../../components/medicine/shared/LoadStatus';
+import MeasurementsCard from '../../components/medicine/measurements/MeasurementsCard';
+import MedicineLayout, { PageTitle } from '../../components/medicine/layout/MedicineLayout';
+import SubjectContext from '../../components/medicine/subject/SubjectContext';
+import SubjectSelect from '../../components/medicine/subject/SubjectSelect';
+import useLoad from '../../components/medicine/shared/useLoad';
 
 // Form Dấu hiệu sống (frmCLI06): chọn PTID rồi xem bảng
 const Measurements = () => {

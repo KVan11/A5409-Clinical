@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import SubjectSelect from '../../src/components/medicine/SubjectSelect';
+import SubjectSelect from '../../src/components/medicine/subject/SubjectSelect';
 
 afterEach(cleanup);
 

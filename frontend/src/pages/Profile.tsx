@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import type { User } from '../types/auth';
-import MedicineLayout from '../components/medicine/MedicineLayout';
+import MedicineLayout from '../components/medicine/layout/MedicineLayout';
 
 const Profile = () => {
     const navigate = useNavigate();

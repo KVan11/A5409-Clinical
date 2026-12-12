@@ -1,7 +1,7 @@
 import medicineApi from '../../api/medicineApi';
-import LoadStatus from '../../components/medicine/LoadStatus';
-import MedicineLayout from '../../components/medicine/MedicineLayout';
-import useLoad from '../../components/medicine/useLoad';
+import LoadStatus from '../../components/medicine/shared/LoadStatus';
+import MedicineLayout from '../../components/medicine/layout/MedicineLayout';
+import useLoad from '../../components/medicine/shared/useLoad';
 
 // Khu vực Medicine: chỉ hiện khi có quyền
 const MedicineWorkspace = () => {

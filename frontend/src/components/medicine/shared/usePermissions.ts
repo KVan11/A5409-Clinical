@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getAccessToken } from '../../api/authStorage';
-import medicineApi from '../../api/medicineApi';
+import { getAccessToken } from '../../../api/authStorage';
+import medicineApi from '../../../api/medicineApi';
 
 // Nhớ quyền theo token để mọi nơi dùng chung; đăng nhập lại thì token đổi, hỏi lại
 let cache: { token: string; request: Promise<string[]>; list?: string[] } | null = null;

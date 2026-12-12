@@ -1,4 +1,4 @@
-import type { DemographicsItem } from '../../types/medicine';
+import type { DemographicsItem } from '../../../types/medicine';
 
 interface Option {
   field: string;

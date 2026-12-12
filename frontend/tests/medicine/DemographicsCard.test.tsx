@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import demographicsApi from '../../src/api/demographicsApi';
-import DemographicsCard from '../../src/components/medicine/DemographicsCard';
+import DemographicsCard from '../../src/components/medicine/demographics/DemographicsCard';
 import type { DemographicsItem } from '../../src/types/medicine';
 
 // Test phiếu nhân khẩu học DEM-01 (chỉ xem)

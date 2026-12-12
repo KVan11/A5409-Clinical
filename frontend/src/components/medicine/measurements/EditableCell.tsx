@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import type { FieldValue } from '../../api/measurementsEditApi';
-import { describeMedicineError } from '../../api/medicineApi';
+import type { FieldValue } from '../../../api/measurementsEditApi';
+import { describeMedicineError } from '../../../api/medicineApi';
 
 const toText = (value: FieldValue) => (value === null ? '' : String(value));
 

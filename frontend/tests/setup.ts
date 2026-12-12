@@ -7,4 +7,4 @@ afterEach(() => {
 })
 
 // Test trang mặc định có đủ quyền
-vi.mock('../src/components/medicine/usePermissions', () => ({ default: () => () => true }))
+vi.mock('../src/components/medicine/shared/usePermissions', () => ({ default: () => () => true }))

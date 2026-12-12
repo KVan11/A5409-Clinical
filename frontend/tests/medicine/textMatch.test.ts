@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { containsText } from '../../src/components/medicine/textMatch';
+import { containsText } from '../../src/components/medicine/shared/textMatch';
 
 describe('containsText', () => {
   it.each(['van', 'VĂN', 'dinh', 'Đình', 'an dinh', 'Văn'.normalize('NFD')])('finds %j', (query) => {

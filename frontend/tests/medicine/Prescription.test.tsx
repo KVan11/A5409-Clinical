@@ -5,14 +5,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import exportApi from '../../src/api/exportApi';
 import prescriptionApi from '../../src/api/prescriptionApi';
 import searchApi from '../../src/api/searchApi';
-import { saveFile } from '../../src/components/medicine/saveFile';
+import { saveFile } from '../../src/components/medicine/shared/saveFile';
 import Prescription from '../../src/pages/medicine/Prescription';
 
 // Test form Đơn thuốc (CLI-18)
 vi.mock('../../src/api/searchApi', () => ({ default: { listSubjects: vi.fn(), getSubject: vi.fn() } }));
 vi.mock('../../src/api/prescriptionApi', () => ({ default: { listWeeks: vi.fn(), preview: vi.fn() } }));
 vi.mock('../../src/api/exportApi', () => ({ default: { downloadPrescription: vi.fn(), downloadVisitSchedule: vi.fn() } }));
-vi.mock('../../src/components/medicine/saveFile', () => ({ saveFile: vi.fn() }));
+vi.mock('../../src/components/medicine/shared/saveFile', () => ({ saveFile: vi.fn() }));
 const listSubjects = vi.mocked(searchApi.listSubjects);
 const listWeeks = vi.mocked(prescriptionApi.listWeeks);
 const preview = vi.mocked(prescriptionApi.preview);

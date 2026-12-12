@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import searchApi from '../../api/searchApi';
-import LoadStatus from '../../components/medicine/LoadStatus';
-import SearchBox from '../../components/medicine/SearchBox';
-import { containsText } from '../../components/medicine/textMatch';
-import useLoad from '../../components/medicine/useLoad';
-import MedicineLayout, { PageTitle } from '../../components/medicine/MedicineLayout';
+import LoadStatus from '../../components/medicine/shared/LoadStatus';
+import SearchBox from '../../components/medicine/shared/SearchBox';
+import { containsText } from '../../components/medicine/shared/textMatch';
+import useLoad from '../../components/medicine/shared/useLoad';
+import MedicineLayout, { PageTitle } from '../../components/medicine/layout/MedicineLayout';
 import type { SubjectCandidate } from '../../types/medicine';
 
 // Danh sách người tham gia

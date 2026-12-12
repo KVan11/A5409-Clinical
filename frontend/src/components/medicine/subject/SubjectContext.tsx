@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { describeMedicineError, isMedicineForbidden, isMedicineNotFound } from '../../api/medicineApi';
-import searchApi from '../../api/searchApi';
-import type { SubjectOverview } from '../../types/medicine';
-import { ErrorRetry } from './LoadStatus';
+import { describeMedicineError, isMedicineForbidden, isMedicineNotFound } from '../../../api/medicineApi';
+import searchApi from '../../../api/searchApi';
+import type { SubjectOverview } from '../../../types/medicine';
+import { ErrorRetry } from '../shared/LoadStatus';
 
 type Result =
   | { kind: 'loaded'; subject: SubjectOverview }

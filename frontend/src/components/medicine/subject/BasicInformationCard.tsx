@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import basicInformationApi from '../../api/basicInformationApi';
-import type { SubjectOverview } from '../../types/medicine';
-import LoadStatus from './LoadStatus';
-import useLoad from './useLoad';
+import basicInformationApi from '../../../api/basicInformationApi';
+import type { SubjectOverview } from '../../../types/medicine';
+import LoadStatus from '../shared/LoadStatus';
+import useLoad from '../shared/useLoad';
 
 const Row = ({ label, value, testId }: { label: string; value: string | null; testId?: string }) => (
   <>

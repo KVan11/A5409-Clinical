@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import measurementsApi from '../../src/api/measurementsApi';
 import measurementsEditApi from '../../src/api/measurementsEditApi';
-import MeasurementsCard from '../../src/components/medicine/MeasurementsCard';
+import MeasurementsCard from '../../src/components/medicine/measurements/MeasurementsCard';
 
 // Test sửa trực tiếp trong bảng CLI-06
 vi.mock('../../src/api/measurementsApi', () => ({ default: { get: vi.fn() } }));

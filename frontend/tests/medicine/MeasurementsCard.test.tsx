@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import measurementsApi from '../../src/api/measurementsApi';
-import MeasurementsCard from '../../src/components/medicine/MeasurementsCard';
+import MeasurementsCard from '../../src/components/medicine/measurements/MeasurementsCard';
 import type { Measurement } from '../../src/types/medicine';
 
 // Test bảng dấu hiệu sống CLI-06 (chỉ xem)

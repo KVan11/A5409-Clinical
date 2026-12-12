@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
-import MedicineLayout from './components/medicine/MedicineLayout';
+import MedicineLayout from './components/medicine/layout/MedicineLayout';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Profile from './pages/Profile';

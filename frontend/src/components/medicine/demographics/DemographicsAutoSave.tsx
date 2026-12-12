@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import type { FormValues } from '../../api/demographicsEditApi';
-import { describeMedicineError } from '../../api/medicineApi';
-import type { DemographicsItem } from '../../types/medicine';
+import type { FormValues } from '../../../api/demographicsEditApi';
+import { describeMedicineError } from '../../../api/medicineApi';
+import type { DemographicsItem } from '../../../types/medicine';
 import DemographicsForm from './DemographicsForm';
 import { missingFields } from './demographicsQuestions';
 

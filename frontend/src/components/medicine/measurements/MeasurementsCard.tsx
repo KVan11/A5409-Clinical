@@ -1,17 +1,17 @@
 import { useCallback, useState } from 'react';
-import measurementsApi from '../../api/measurementsApi';
-import measurementsEditApi, { type FieldValue } from '../../api/measurementsEditApi';
-import type { Measurement } from '../../types/medicine';
-import { outlineButton } from './buttons';
-import ConfirmDeleteDialog from './ConfirmDeleteDialog';
-import EditToggle from './EditToggle';
+import measurementsApi from '../../../api/measurementsApi';
+import measurementsEditApi, { type FieldValue } from '../../../api/measurementsEditApi';
+import type { Measurement } from '../../../types/medicine';
+import { outlineButton } from '../shared/buttons';
+import ConfirmDeleteDialog from '../shared/ConfirmDeleteDialog';
+import EditToggle from '../shared/EditToggle';
 import EditableCell from './EditableCell';
-import { formatDate } from './format';
+import { formatDate } from '../shared/format';
 import { moveBetweenCells, selectOnFocus } from './gridKeys';
-import LoadStatus from './LoadStatus';
+import LoadStatus from '../shared/LoadStatus';
 import NewMeasurementRow from './NewMeasurementRow';
-import useLoad from './useLoad';
-import usePermissions from './usePermissions';
+import useLoad from '../shared/useLoad';
+import usePermissions from '../shared/usePermissions';
 
 // Nhãn tiêu đề chép đúng frmCLI06subform (giữ chỗ xuống dòng); span = số ô bên dưới
 const HEADERS = [

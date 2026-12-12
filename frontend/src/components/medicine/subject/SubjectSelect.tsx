@@ -1,6 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
-import type { SubjectCandidate } from '../../types/medicine';
-import { containsText } from './textMatch';
+import type { SubjectCandidate } from '../../../types/medicine';
+import { containsText } from '../shared/textMatch';
 
 const columns = 'grid grid-cols-[9rem_1fr] gap-3 px-4 py-2';
 

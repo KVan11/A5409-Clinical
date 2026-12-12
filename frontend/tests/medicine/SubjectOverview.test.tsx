@@ -197,6 +197,7 @@ describe('SubjectOverview', () => {
 
     renderOverview('/medicine/subjects/20');
     await screen.findByTestId('selected-ptid');
+    await waitFor(() => expect(getBasicInformation).toHaveBeenCalled());
     const firstSignal = getBasicInformation.mock.calls[0]![1]!;
 
     fireEvent.click(screen.getByRole('link', { name: 'sang 21' }));

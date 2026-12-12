@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import measurementsApi from '../../api/measurementsApi';
-import { formatDate } from '../../components/medicine/format';
-import LoadStatus from '../../components/medicine/LoadStatus';
-import MedicineLayout, { PageTitle } from '../../components/medicine/MedicineLayout';
-import useLoad from '../../components/medicine/useLoad';
+import { formatDate } from '../../components/medicine/shared/format';
+import LoadStatus from '../../components/medicine/shared/LoadStatus';
+import MedicineLayout, { PageTitle } from '../../components/medicine/layout/MedicineLayout';
+import useLoad from '../../components/medicine/shared/useLoad';
 import type { AllMeasurementRow } from '../../types/medicine';
 
 // Tiêu đề là tên cột của bảng CLI-06, như khi Access mở bảng

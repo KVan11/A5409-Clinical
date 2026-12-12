@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import BasicInformationCard from '../../components/medicine/BasicInformationCard';
-import DemographicsCard from '../../components/medicine/DemographicsCard';
-import MedicineLayout, { PageTitle } from '../../components/medicine/MedicineLayout';
-import SubjectContext from '../../components/medicine/SubjectContext';
-import VisitScheduleExportButton from '../../components/medicine/VisitScheduleExportButton';
-import usePermissions from '../../components/medicine/usePermissions';
+import BasicInformationCard from '../../components/medicine/subject/BasicInformationCard';
+import DemographicsCard from '../../components/medicine/demographics/DemographicsCard';
+import MedicineLayout, { PageTitle } from '../../components/medicine/layout/MedicineLayout';
+import SubjectContext from '../../components/medicine/subject/SubjectContext';
+import VisitScheduleExportButton from '../../components/medicine/subject/VisitScheduleExportButton';
+import usePermissions from '../../components/medicine/shared/usePermissions';
 
 // Chi tiết một người tham gia
 const SubjectOverview = () => {

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import demographicsApi from '../../src/api/demographicsApi';
 import demographicsEditApi from '../../src/api/demographicsEditApi';
-import DemographicsCard from '../../src/components/medicine/DemographicsCard';
+import DemographicsCard from '../../src/components/medicine/demographics/DemographicsCard';
 
 vi.mock('../../src/api/demographicsApi', () => ({ default: { get: vi.fn() } }));
 vi.mock('../../src/api/demographicsEditApi', () => ({ default: { list: vi.fn(), update: vi.fn() } }));

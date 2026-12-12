@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import exportApi from '../../src/api/exportApi';
-import VisitScheduleExportButton from '../../src/components/medicine/VisitScheduleExportButton';
+import VisitScheduleExportButton from '../../src/components/medicine/subject/VisitScheduleExportButton';
 
 // Test nút xuất lịch hẹn: đang tạo, tải về, lỗi
 vi.mock('../../src/api/exportApi', () => ({ default: { downloadVisitSchedule: vi.fn() } }));
