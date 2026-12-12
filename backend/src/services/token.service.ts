@@ -16,6 +16,7 @@ const userWithPermissions = {
 
 type AuthUser = {
   id: number;
+  username: string;
   role: { role_name: string; permissions: { permission_name: string }[] };
 };
 
@@ -23,7 +24,7 @@ type AuthUser = {
 const signAccessToken = (user: AuthUser) => {
   const permissions = user.role.permissions.map((p) => p.permission_name);
   const accessToken = jwt.sign(
-    { userId: user.id, role: user.role.role_name, permissions },
+    { userId: user.id, username: user.username, role: user.role.role_name, permissions },
     getJwtSecret(),
     { expiresIn: ACCESS_TOKEN_EXPIRES_IN }
   );

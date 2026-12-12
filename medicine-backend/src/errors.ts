@@ -27,6 +27,11 @@ export const notFound = () => new AppError(404, 'NOT_FOUND', 'Không tìm thấy
 // subjectRef sai dạng hoặc không tồn tại đều trả như nhau
 export const subjectNotFound = () => new AppError(404, 'MEDICINE_SUBJECT_NOT_FOUND', 'Không tìm thấy bệnh nhân.');
 
+export const invalidRequest = (message: string) => new AppError(400, 'MEDICINE_INVALID_REQUEST', message);
+
+// Thiếu dữ liệu để in, giống thông báo của Access (vd. "PTID ... chưa có SID!")
+export const exportNotReady = (message: string) => new AppError(422, 'MEDICINE_EXPORT_NOT_READY', message);
+
 export const exportFailed = (cause?: unknown) =>
   new AppError(500, 'MEDICINE_EXPORT_FAILED', 'Không tạo được file Excel.', { cause });
 

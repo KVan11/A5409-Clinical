@@ -2,11 +2,19 @@
 
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { requireAccess } from './auth/access.js';
+import { allowedOperations, requireAccess } from './auth/access.js';
 import type { VerifyIdentity } from './auth/identity.js';
 import { errorCode, notFound, toErrorResponse } from './errors.js';
 import type { BasicInformationRepository } from './modules/basic-information/repository.js';
 import { createBasicInformationRouter } from './modules/basic-information/routes.js';
+import { createDemographicsEditRouter, type DemographicsEditor } from './modules/demographics/edit.js';
+import type { DemographicsRepository } from './modules/demographics/repository.js';
+import { createDemographicsRouter } from './modules/demographics/routes.js';
+import type { MeasurementsRepository } from './modules/measurements/repository.js';
+import { createMeasurementsEditRouter, type MeasurementsEditor } from './modules/measurements/edit.js';
+import { createMeasurementsRouter } from './modules/measurements/routes.js';
+import type { Prescription } from './modules/exports/prescription/excel.js';
+import { createPrescriptionRouter } from './modules/exports/prescription/routes.js';
 import type { VisitScheduleExport } from './modules/exports/visit-schedule/excel.js';
 import { createVisitScheduleRouter } from './modules/exports/visit-schedule/routes.js';
 import { createSearchRouter } from './modules/search/routes.js';
@@ -19,7 +27,12 @@ export interface AppDependencies {
   frontendOrigin: string;
   search: SearchService;
   basicInformation: BasicInformationRepository;
+  demographics: DemographicsRepository;
+  measurements: MeasurementsRepository;
   visitSchedule: VisitScheduleExport;
+  prescription: Prescription;
+  editor?: MeasurementsEditor;
+  demographicsEditor?: DemographicsEditor;
 }
 
 export const createApp = ({
@@ -28,13 +41,18 @@ export const createApp = ({
   frontendOrigin,
   search,
   basicInformation,
+  demographics,
+  measurements,
   visitSchedule,
+  prescription,
+  editor,
+  demographicsEditor,
 }: AppDependencies) => {
   const app = express();
   app.disable('x-powered-by');
 
   // exposedHeaders: để frontend đọc được tên file Excel
-  app.use(cors({ origin: [frontendOrigin], methods: ['GET'], exposedHeaders: ['Content-Disposition'] }));
+  app.use(cors({ origin: [frontendOrigin], methods: ['GET', 'POST', 'PATCH', 'DELETE'], exposedHeaders: ['Content-Disposition'] }));
 
   // Không cần đăng nhập vì không có dữ liệu bệnh nhân
   app.get('/api/medicine/status', async (_req, res) => {
@@ -45,12 +63,21 @@ export const createApp = ({
 
   app.get('/api/medicine/access', requireAccess(verifyIdentity, 'medicine.enter'), (_req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.json({ access: 'granted' });
+    res.json({ access: 'granted', allowed: allowedOperations(res.locals.identity) });
   });
 
   app.use('/api/medicine', createSearchRouter({ verifyIdentity, search }));
   app.use('/api/medicine', createBasicInformationRouter({ verifyIdentity, search, repository: basicInformation }));
+  app.use('/api/medicine', createPrescriptionRouter({ verifyIdentity, search, prescription }));
+  app.use('/api/medicine', createDemographicsRouter({ verifyIdentity, search, repository: demographics }));
+  app.use('/api/medicine', createMeasurementsRouter({ verifyIdentity, search, repository: measurements }));
   app.use('/api/medicine', createVisitScheduleRouter({ verifyIdentity, search, visitSchedule }));
+
+  if (editor) app.use('/api/medicine', createMeasurementsEditRouter({ verifyIdentity, search, editor }));
+
+  if (demographicsEditor) {
+    app.use('/api/medicine', createDemographicsEditRouter({ verifyIdentity, search, editor: demographicsEditor }));
+  }
 
   app.use((_req, _res, next) => {
     next(notFound());

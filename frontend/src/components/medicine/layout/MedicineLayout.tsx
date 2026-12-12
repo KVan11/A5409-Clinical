@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import authApi from '../../api/authApi';
-import { clearAuthSession, getRefreshToken } from '../../api/authStorage';
+import authApi from '../../../api/authApi';
+import { clearAuthSession, getRefreshToken } from '../../../api/authStorage';
+import usePermissions from '../shared/usePermissions';
 
 // Tên hiển thị của người đang đăng nhập (chỉ để hiển thị, không dùng để phân quyền)
 const displayName = () => {
@@ -84,21 +85,34 @@ const navItemClass = ({ isActive }: { isActive: boolean }) =>
   `block rounded-lg px-3 py-2 ${isActive ? 'bg-blue-50 font-medium text-blue-600' : 'text-slate-600 hover:bg-slate-100'}`;
 
 // Chỉ liệt kê chức năng đã có
-const Sidebar = () => (
-  <aside className="border-b border-slate-200 bg-white px-4 py-6 md:w-64 md:shrink-0 md:border-b-0 md:border-r">
-    <nav aria-label="Điều hướng Medicine">
-      <p className="px-3 py-2 font-semibold text-slate-900">Lâm sàng</p>
-      {/* Lùi vào + đường kẻ trái: mục con của Lâm sàng */}
-      <ul className="ml-4 mt-1 space-y-1 border-l border-slate-200 pl-3">
-        <li>
-          <NavLink to="/medicine/subjects" className={navItemClass}>
-            Người tham gia
-          </NavLink>
-        </li>
-      </ul>
-    </nav>
-  </aside>
-);
+const Sidebar = () => {
+  const can = usePermissions();
+  const links = [
+    { to: '/medicine/subjects', label: 'Người tham gia', operation: 'subject.search' },
+    { to: '/medicine/measurements', label: 'Dấu hiệu sống (CLI-06)', operation: 'measurements.view' },
+    { to: '/medicine/prescription', label: 'Đơn thuốc (CLI-18)', operation: 'prescription.view' },
+  ];
+
+  return (
+    <aside className="border-b border-slate-200 bg-white px-4 py-6 md:w-64 md:shrink-0 md:border-b-0 md:border-r">
+      <nav aria-label="Điều hướng Medicine">
+        <p className="px-3 py-2 font-semibold text-slate-900">Lâm sàng</p>
+        {/* Lùi vào + đường kẻ trái: mục con của Lâm sàng */}
+        <ul className="ml-4 mt-1 space-y-1 border-l border-slate-200 pl-3">
+          {links
+            .filter((link) => can(link.operation))
+            .map((link) => (
+              <li key={link.to}>
+                <NavLink to={link.to} className={navItemClass}>
+                  {link.label}
+                </NavLink>
+              </li>
+            ))}
+        </ul>
+      </nav>
+    </aside>
+  );
+};
 
 // Breadcrumb + tiêu đề + mô tả của một trang
 export const PageTitle = ({ section, title, description }: { section: string; title: string; description?: string }) => (
@@ -111,7 +125,9 @@ export const PageTitle = ({ section, title, description }: { section: string; ti
   </div>
 );
 
-const MedicineLayout = ({ children }: { children: ReactNode }) => (
+const InsideLayout = createContext(false);
+
+const Frame = ({ children }: { children: ReactNode }) => (
   <div className="flex min-h-screen flex-col bg-slate-50">
     <header className="flex items-center justify-between border-b border-slate-200 bg-white px-8 py-4 text-sm font-semibold">
       <Link to="/medicine" className="text-xl font-bold text-slate-900">
@@ -125,5 +141,15 @@ const MedicineLayout = ({ children }: { children: ReactNode }) => (
     </div>
   </div>
 );
+
+// Đã nằm trong khung chung (App.tsx) thì chỉ hiện nội dung, để menu đứng yên khi đổi trang
+const MedicineLayout = ({ children }: { children: ReactNode }) => {
+  if (useContext(InsideLayout)) return <>{children}</>;
+  return (
+    <InsideLayout.Provider value>
+      <Frame>{children}</Frame>
+    </InsideLayout.Provider>
+  );
+};
 
 export default MedicineLayout;

@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { describeMedicineError, isMedicineForbidden, isMedicineNotFound } from '../../api/medicineApi';
-import searchApi from '../../api/searchApi';
-import type { SubjectOverview } from '../../types/medicine';
+import { describeMedicineError, isMedicineForbidden, isMedicineNotFound } from '../../../api/medicineApi';
+import searchApi from '../../../api/searchApi';
+import type { SubjectOverview } from '../../../types/medicine';
+import { ErrorRetry } from '../shared/LoadStatus';
 
 type Result =
   | { kind: 'loaded'; subject: SubjectOverview }
@@ -68,18 +69,7 @@ const SubjectContext = ({ subjectRef, children }: SubjectContextProps) => {
   }
 
   if (current.kind === 'failure') {
-    return (
-      <div role="alert" className="flex items-center justify-between gap-4 rounded-xl bg-red-50 p-4 text-red-700">
-        <span>{current.message}</span>
-        <button
-          type="button"
-          onClick={() => setAttempt((value) => value + 1)}
-          className="rounded-xl bg-red-600 px-4 py-2 font-semibold text-white transition hover:bg-red-700"
-        >
-          Thử lại
-        </button>
-      </div>
-    );
+    return <ErrorRetry message={current.message} onRetry={() => setAttempt((value) => value + 1)} />;
   }
 
   return <>{children(current.subject)}</>;

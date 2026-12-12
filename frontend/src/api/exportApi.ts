@@ -16,24 +16,31 @@ const decodeBlobError = async (error: unknown) => {
   return error;
 };
 
-const fileNameOf = (header: unknown) => {
+const fileNameOf = (header: unknown, defaultName: string) => {
   const match = typeof header === 'string' ? /filename="([^"]+)"/.exec(header) : null;
-  return match?.[1] ?? DEFAULT_NAME;
+  return match?.[1] ?? defaultName;
+};
+
+const downloadXlsx = async (url: string, defaultName: string, signal?: AbortSignal) => {
+  let res;
+  try {
+    res = await protectedGet(url, signal, 'blob');
+  } catch (error) {
+    throw await decodeBlobError(error);
+  }
+  const blob = res.data;
+  if (!(blob instanceof Blob) || !String(res.headers['content-type']).startsWith(XLSX)) throw new InvalidMedicineResponse();
+  return { blob, fileName: fileNameOf(res.headers['content-disposition'], defaultName) };
 };
 
 const exportApi = {
   // Tải file Excel lịch hẹn của bệnh nhân
-  downloadVisitSchedule: async (subjectRef: string, signal?: AbortSignal) => {
-    let res;
-    try {
-      res = await protectedGet(`/subjects/${encodeURIComponent(subjectRef)}/exports/visit-schedule`, signal, 'blob');
-    } catch (error) {
-      throw await decodeBlobError(error);
-    }
-    const blob = res.data;
-    if (!(blob instanceof Blob) || !String(res.headers['content-type']).startsWith(XLSX)) throw new InvalidMedicineResponse();
-    return { blob, fileName: fileNameOf(res.headers['content-disposition']) };
-  },
+  downloadVisitSchedule: (subjectRef: string, signal?: AbortSignal) =>
+    downloadXlsx(`/subjects/${encodeURIComponent(subjectRef)}/exports/visit-schedule`, DEFAULT_NAME, signal),
+
+  // Tải đơn thuốc CLI-18 của tuần đã chọn
+  downloadPrescription: (subjectRef: string, weekId: number, signal?: AbortSignal) =>
+    downloadXlsx(`/subjects/${encodeURIComponent(subjectRef)}/exports/prescription?week=${weekId}`, 'A5409_CLI_18.xlsx', signal),
 };
 
 export default exportApi;

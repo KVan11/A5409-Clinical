@@ -32,13 +32,36 @@ const basicInformation = {
   },
 };
 
+const demographics = {
+  listByPtid: async () => {
+    throw new Error('demographics must not be called');
+  },
+};
+
+const measurements = {
+  listByPtid: async () => {
+    throw new Error('measurements must not be called');
+  },
+  listAll: async () => {
+    throw new Error('measurements must not be called');
+  },
+};
+
+const prescription = {
+  listWeeks: async () => [],
+  preview: async () => ({ nhom: null, canNang: null }),
+  generate: async () => {
+    throw new Error('prescription must not be called');
+  },
+};
+
 // Xuất Excel không dùng trong file này
 const visitSchedule = async () => {
   throw new Error('visit schedule must not be called');
 };
 
 const buildApp = (checkDatabase: () => Promise<void> = async () => {}) =>
-  createApp({ checkDatabase, verifyIdentity, frontendOrigin: FRONTEND_ORIGIN, search, basicInformation, visitSchedule });
+  createApp({ checkDatabase, verifyIdentity, frontendOrigin: FRONTEND_ORIGIN, search, basicInformation, demographics, measurements, visitSchedule, prescription });
 
 afterEach(() => {
   vi.restoreAllMocks();
