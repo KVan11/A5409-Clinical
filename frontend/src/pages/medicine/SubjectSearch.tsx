@@ -2,21 +2,17 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import searchApi from '../../api/searchApi';
 import LoadStatus from '../../components/medicine/LoadStatus';
+import SearchBox from '../../components/medicine/SearchBox';
+import { containsText } from '../../components/medicine/textMatch';
 import useLoad from '../../components/medicine/useLoad';
 import MedicineLayout, { PageTitle } from '../../components/medicine/MedicineLayout';
 import type { SubjectCandidate } from '../../types/medicine';
-import { applySubjectFilter, parseSubjectFilter } from './subjectFilter';
-
-const PTID_HINT =
-  'PTID gồm 7 chữ số (chữ số đầu từ 1 đến 9) và 1 chữ cái in hoa, ví dụ 1234567A. Hãy nhập phần đầu của PTID.';
 
 // Danh sách người tham gia
 const SubjectSearch = () => {
   const navigate = useNavigate();
   const { state, retry } = useLoad(searchApi.listSubjects);
   const [filterText, setFilterText] = useState('');
-
-  const filter = parseSubjectFilter(filterText);
 
   return (
     <MedicineLayout>
@@ -40,8 +36,10 @@ const SubjectSearch = () => {
           items={state.data}
           filterText={filterText}
           onFilterChange={setFilterText}
-          visible={applySubjectFilter(state.data, filter)}
-          filter={filter}
+          // PTID hoặc tên chứa phần đã gõ
+          visible={state.data.filter(
+            (item) => filterText.trim() === '' || containsText(item.ptid, filterText) || containsText(item.ten, filterText)
+          )}
           onSelect={(subjectRef) => navigate(`/medicine/subjects/${subjectRef}`)}
         />
       )}
@@ -53,45 +51,27 @@ interface SubjectTableProps {
   items: SubjectCandidate[];
   visible: SubjectCandidate[];
   filterText: string;
-  filter: ReturnType<typeof parseSubjectFilter>;
   onFilterChange: (value: string) => void;
   onSelect: (subjectRef: string) => void;
 }
 
-const SubjectTable = ({ items, visible, filterText, filter, onFilterChange, onSelect }: SubjectTableProps) => (
+const SubjectTable = ({ items, visible, filterText, onFilterChange, onSelect }: SubjectTableProps) => (
   <>
-    <div className="mb-4">
-      <label htmlFor="ptid-filter" className="mb-2 block font-semibold text-slate-900">
-        Lọc theo PTID
-      </label>
-      <input
-        id="ptid-filter"
-        type="search"
-        value={filterText}
-        onChange={(event) => onFilterChange(event.target.value)}
-        placeholder="Ví dụ: 1234567A"
-        autoComplete="off"
-        aria-describedby="ptid-filter-hint"
-        className="w-full max-w-md rounded-lg border border-slate-200 bg-white px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100"
-      />
-      {filter.kind === 'invalid' && (
-        <p id="ptid-filter-hint" role="status" className="mt-2 text-sm text-amber-700">
-          {PTID_HINT}
-        </p>
-      )}
-      {filter.kind === 'prefix' && visible.length === 0 && (
-        <p id="ptid-filter-hint" role="status" className="mt-2 text-sm text-slate-500">
-          Không có PTID nào bắt đầu bằng “{filter.prefix}”.
-        </p>
-      )}
-    </div>
+    <SearchBox
+      label="Tìm kiếm"
+      value={filterText}
+      onChange={onFilterChange}
+      placeholder="Gõ PTID hoặc tên"
+      noMatch={visible.length === 0 && 'Không có người tham gia nào khớp.'}
+    />
 
     {visible.length > 0 && (
       <>
-        <table className="w-full text-left text-slate-800">
+        {/* table-fixed: cột không co giãn theo nội dung khi lọc */}
+        <table className="w-full table-fixed text-left text-slate-800">
           <thead className="bg-white text-slate-600">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">PTID</th>
+              <th scope="col" className="w-2/5 px-4 py-3 font-medium">PTID</th>
               <th scope="col" className="px-4 py-3 font-medium">Họ tên</th>
               <th scope="col" className="w-40 px-4 py-3 font-medium">Thao tác</th>
             </tr>

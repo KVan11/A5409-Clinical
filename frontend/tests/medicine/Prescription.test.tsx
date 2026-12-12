@@ -54,7 +54,8 @@ describe('Prescription page', () => {
 
     expect(screen.getByRole('link', { name: 'Đơn thuốc (CLI-18)' })).toHaveAttribute('href', '/medicine/prescription');
     expect(await screen.findByRole('heading', { name: 'CLI-18: ĐƠN THUỐC' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: '1000001A – Nguyễn Văn A' })).toBeInTheDocument();
+    fireEvent.focus(screen.getByLabelText('PTID:'));
+    expect(screen.getByRole('option', { name: /1000001A.*Nguyễn Văn A/ })).toBeInTheDocument();
     expect(screen.queryByLabelText('Tuần:')).not.toBeInTheDocument();
     expect(preview).not.toHaveBeenCalled();
   });
@@ -98,7 +99,8 @@ describe('Prescription page', () => {
     renderPage('/medicine/prescription/20');
     fireEvent.change(await screen.findByLabelText('Tuần:'), { target: { value: '30120' } });
 
-    fireEvent.change(screen.getByLabelText('PTID:'), { target: { value: '21' } });
+    fireEvent.focus(screen.getByLabelText('PTID:'));
+    fireEvent.click(screen.getByRole('option', { name: /1000002B/ }));
 
     await waitFor(() => expect(preview).toHaveBeenLastCalledWith('21', null, expect.any(AbortSignal)));
     expect(screen.getByLabelText('Tuần:')).toHaveValue('');

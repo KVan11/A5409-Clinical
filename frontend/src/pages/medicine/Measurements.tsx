@@ -27,9 +27,6 @@ const Measurements = () => {
       </Link>
 
       <div className="mb-6">
-        <label htmlFor="ptid-select" className="mb-2 block font-semibold text-slate-900">
-          PTID:
-        </label>
 
         <LoadStatus
           state={state}

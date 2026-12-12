@@ -52,8 +52,9 @@ describe('Measurements page', () => {
     );
 
     const select = await screen.findByLabelText('PTID:');
-    expect(screen.getByRole('option', { name: '1000001A – Nguyễn Văn A' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: '1000002B – —' })).toBeInTheDocument();
+    fireEvent.focus(screen.getByLabelText('PTID:'));
+    expect(screen.getByRole('option', { name: /1000001A.*Nguyễn Văn A/ })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /1000002B.*—/ })).toBeInTheDocument();
     expect(select).toHaveValue('');
     expect(getMeasurements).not.toHaveBeenCalled();
   });
@@ -61,12 +62,13 @@ describe('Measurements page', () => {
   it('shows the table of the chosen PTID', async () => {
     renderPage('/medicine/measurements');
 
-    fireEvent.change(await screen.findByLabelText('PTID:'), { target: { value: '21' } });
+    fireEvent.focus(await screen.findByLabelText('PTID:'));
+    fireEvent.click(screen.getByRole('option', { name: /1000002B/ }));
 
     expect(await screen.findByText(/Chưa có bảng dấu hiệu sống/)).toBeInTheDocument();
     expect(getSubject).toHaveBeenCalledWith('21', expect.any(AbortSignal));
     expect(getMeasurements).toHaveBeenCalledWith('21', expect.any(AbortSignal));
-    expect(screen.getByLabelText('PTID:')).toHaveValue('21');
+    expect(screen.getByLabelText('PTID:')).toHaveValue('1000002B');
   });
 
   it('opens a direct link by asking Medicine for that subject again', async () => {
@@ -74,7 +76,7 @@ describe('Measurements page', () => {
 
     expect(await screen.findByRole('heading', { name: 'A5409 - BẢNG DẤU HIỆU SỐNG' })).toBeInTheDocument();
     expect(getSubject).toHaveBeenCalledWith('20', expect.any(AbortSignal));
-    expect(await screen.findByLabelText('PTID:')).toHaveValue('20');
+    expect(await screen.findByLabelText('PTID:')).toHaveValue('1000001A');
   });
 
   it('reports an unknown subject in the address', async () => {

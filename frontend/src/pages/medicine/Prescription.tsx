@@ -86,7 +86,7 @@ const PrescriptionForm = ({ subjectRef, weeks }: { subjectRef: string; weeks: Pr
   return (
     <div className="space-y-5">
       <div>
-        <label htmlFor="week-select" className="mb-2 block font-semibold text-slate-900">
+        <label htmlFor="week-select" className="mb-2 block w-fit font-semibold text-slate-900">
           Tuần:
         </label>
         <select id="week-select" value={weekId ?? ''} onChange={(event) => chooseWeek(event.target.value)} className={fieldClass}>
@@ -101,13 +101,13 @@ const PrescriptionForm = ({ subjectRef, weeks }: { subjectRef: string; weeks: Pr
 
       <div className="flex flex-wrap gap-8">
         <div>
-          <label htmlFor="nhom" className="mb-2 block font-semibold text-slate-900">
+          <label htmlFor="nhom" className="mb-2 block w-fit font-semibold text-slate-900">
             Nhóm
           </label>
           <input id="nhom" readOnly disabled value={loaded?.nhom ?? ''} className={readOnlyClass} />
         </div>
         <div>
-          <label htmlFor="can-nang" className="mb-2 block font-semibold text-slate-900">
+          <label htmlFor="can-nang" className="mb-2 block w-fit font-semibold text-slate-900">
             Cân nặng (trong Dấu hiệu sống)
           </label>
           <span className="flex items-center gap-2">
@@ -174,9 +174,6 @@ const Prescription = () => {
         <section className="space-y-5 rounded-xl border border-slate-200 bg-white p-6">
           <h2 className="text-lg font-semibold text-slate-900">CLI-18: ĐƠN THUỐC</h2>
           <div>
-            <label htmlFor="ptid-select" className="mb-2 block font-semibold text-slate-900">
-              PTID:
-            </label>
             <SubjectSelect subjects={state.data.subjects} value={subjectRef} onChange={(ref) => navigate(`/medicine/prescription/${ref}`)} />
           </div>
 

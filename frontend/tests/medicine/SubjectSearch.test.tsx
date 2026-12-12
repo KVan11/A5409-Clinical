@@ -48,7 +48,7 @@ const renderSearch = () =>
 
 const rows = () => screen.queryAllByRole('row').slice(1);
 const ptidsShown = () => rows().map((row) => within(row).getAllByRole('cell')[0]!.textContent);
-const typeFilter = (value: string) => fireEvent.change(screen.getByLabelText('Lọc theo PTID'), { target: { value } });
+const typeFilter = (value: string) => fireEvent.change(screen.getByLabelText('Tìm kiếm'), { target: { value } });
 
 beforeEach(() => {
   listSubjects.mockReset();
@@ -122,75 +122,39 @@ describe('SubjectSearch loading and outcomes', () => {
   });
 });
 
-describe('SubjectSearch PTID prefix filter', () => {
+describe('SubjectSearch filter', () => {
   beforeEach(() => {
     listSubjects.mockResolvedValue(ITEMS);
   });
 
-  it('filters by the normalized prefix: spaces removed, upper-cased, compared exactly with stored values', async () => {
+  it('keeps rows whose PTID contains the typed text, ignoring case', async () => {
     renderSearch();
     await screen.findByRole('table');
 
-    typeFilter(' 1000 00 ');
-    expect(ptidsShown()).toEqual(['1000001A', '1000002B']);
+    typeFilter('00002b');
 
-    typeFilter('1000001a');
-    expect(ptidsShown()).toEqual(['1000001A']);
+    expect(ptidsShown()).toEqual(['1000002B']);
+  });
 
-    // PTID sai dạng vẫn lọc được
-    typeFilter('1234');
-    expect(ptidsShown()).toEqual(['12345678']);
+  it('keeps rows whose name contains the typed text, duplicates included', async () => {
+    renderSearch();
+    await screen.findByRole('table');
 
-    // Không trim PTID đã lưu
-    typeFilter('1000008');
+    typeFilter('văn k');
+
+    expect(ptidsShown()).toEqual(['1000011K', '1000011K']);
+  });
+
+  it('shows a message when nothing matches, and every row again when empty', async () => {
+    renderSearch();
+    await screen.findByRole('table');
+
+    typeFilter('zzz');
     expect(rows()).toHaveLength(0);
-    expect(screen.getByText('Không có PTID nào bắt đầu bằng “1000008”.')).toBeInTheDocument();
-  });
-
-  it('keeps duplicated combinations as separate rows', async () => {
-    renderSearch();
-    await screen.findByRole('table');
-
-    typeFilter('1000011');
-
-    expect(rows().map((row) => within(row).getAllByRole('cell')[1]!.textContent)).toEqual([
-      'Lê Văn K (1)',
-      'Lê Văn K (2)',
-    ]);
-  });
-
-  it('shows every row, including a missing PTID, when the filter is empty again', async () => {
-    renderSearch();
-    await screen.findByRole('table');
-
-    typeFilter('1');
-    expect(ptidsShown()).not.toContain('—');
+    expect(screen.getByText('Không có người tham gia nào khớp.')).toBeInTheDocument();
 
     typeFilter('   ');
     expect(rows()).toHaveLength(7);
-    expect(ptidsShown()).toContain('—');
-  });
-
-  it.each(['0123', 'A', '-1', '1-2', '1A', '123456A7', '1234567AB', '123456789', '１２３'])(
-    'explains the PTID format and shows no row for invalid input %j',
-    async (value) => {
-      renderSearch();
-      await screen.findByRole('table');
-
-      typeFilter(value);
-
-      expect(rows()).toHaveLength(0);
-      expect(screen.getByText(/PTID gồm 7 chữ số/)).toBeInTheDocument();
-    }
-  );
-
-  it('accepts a full 8-character PTID and keeps only the exact match', async () => {
-    renderSearch();
-    await screen.findByRole('table');
-
-    typeFilter('1000002b');
-
-    expect(ptidsShown()).toEqual(['1000002B']);
   });
 });
 
