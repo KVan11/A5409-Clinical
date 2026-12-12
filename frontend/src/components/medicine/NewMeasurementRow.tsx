@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useRef, useState } from 'react';
 import type { FieldValue } from '../../api/measurementsEditApi';
 import { describeMedicineError } from '../../api/medicineApi';
-import { primaryButton } from './buttons';
 
 // Theo đúng thứ tự cột của bảng; null là ô ":" không nhập
 const COLUMNS = [
@@ -23,22 +21,20 @@ const COLUMNS = [
 const cellBorder = (index: number) =>
   ['border border-r-0', 'border-y text-center', 'border border-l-0'][index - COLUMNS.indexOf(null) + 1] ?? 'border';
 
-// Dòng nhập lần đo mới ở cuối bảng: Enter hoặc Lưu thì ghi, Esc hoặc Hủy thì bỏ
+// Dòng nhập lần đo mới: điền đủ rồi Enter hoặc rời khỏi dòng thì tự lưu, Esc thì bỏ
 const NewMeasurementRow = ({
   onAdd,
   onClose,
   onError,
   extraCell,
-  actions,
 }: {
   onAdd: (values: Record<string, FieldValue>) => Promise<void>;
   onClose: () => void;
   onError: (message: string) => void;
   extraCell: boolean;
-  actions: HTMLElement | null; // chỗ đặt nút Lưu/Hủy, ngoài bảng để cột không bị co
 }) => {
   const [draft, setDraft] = useState<Record<string, string>>({});
-  const [saving, setSaving] = useState(false);
+  const sending = useRef(false);
   const [missing, setMissing] = useState<string[]>([]);
 
   const close = () => {
@@ -47,6 +43,7 @@ const NewMeasurementRow = ({
   };
 
   const save = async () => {
+    if (sending.current) return; // tránh thêm hai lần
     const values: Record<string, FieldValue> = {};
     for (const column of COLUMNS) {
       const text = column ? (draft[column.name] ?? '').trim() : '';
@@ -59,19 +56,27 @@ const NewMeasurementRow = ({
     if (empty.length > 0) return onError(`Chưa điền: ${empty.map((column) => column.label).join(', ')}.`);
     if (Object.values(values).some((value) => Number.isNaN(value))) return onError('Ô số chỉ được nhập số.');
 
-    setSaving(true);
+    sending.current = true;
     onError('');
     try {
       await onAdd(values);
       onClose();
     } catch (error) {
       onError(describeMedicineError(error));
-      setSaving(false);
+      sending.current = false;
     }
   };
 
   return (
-    <tr data-new-row="true" className="bg-blue-50">
+    <tr
+      data-new-row="true"
+      className="bg-blue-50"
+      onBlur={(event) => {
+        // Chuyển ô trong cùng dòng hoặc chuyển cửa sổ thì chưa lưu; dòng còn trống thì bỏ qua
+        if (event.currentTarget.contains(event.relatedTarget) || document.activeElement === event.target) return;
+        if (Object.values(draft).some((value) => value.trim() !== '')) void save();
+      }}
+    >
       {COLUMNS.map((column, index) => (
         <td key={index} className={`${cellBorder(index)} border-slate-300 p-0`}>
           {!column && ':'}
@@ -86,8 +91,8 @@ const NewMeasurementRow = ({
               value={draft[column.name] ?? ''}
               onChange={(event) => setDraft({ ...draft, [column.name]: event.target.value })}
               onKeyDown={(event) => {
-                if (event.key === 'Enter' && !saving) save();
-                if (event.key === 'Escape' && !saving) close();
+                if (event.key === 'Enter') save();
+                if (event.key === 'Escape' && !sending.current) close();
               }}
               className={`w-full px-2 py-1 focus:outline-2 focus:outline-blue-500 ${missing.includes(column.name) ? 'bg-red-100' : 'bg-white'}`}
             />
@@ -96,18 +101,6 @@ const NewMeasurementRow = ({
       ))}
       <td colSpan={2} className="border border-slate-300" />
       {extraCell && <td className="border border-slate-300" />}
-      {actions &&
-        createPortal(
-          <>
-            <button type="button" onClick={save} disabled={saving} className={primaryButton}>
-              {saving ? 'Đang lưu…' : 'Lưu'}
-            </button>
-            <button type="button" onClick={close} disabled={saving} className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60">
-              Hủy
-            </button>
-          </>,
-          actions
-        )}
     </tr>
   );
 };

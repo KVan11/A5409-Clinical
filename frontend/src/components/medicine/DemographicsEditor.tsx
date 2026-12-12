@@ -2,36 +2,24 @@ import { useState } from 'react';
 import type { FormValues } from '../../api/demographicsEditApi';
 import { describeMedicineError } from '../../api/medicineApi';
 import type { DemographicsItem } from '../../types/medicine';
-import { primaryButton, secondaryButton } from './buttons';
+import { primaryButton } from './buttons';
 import DemographicsForm from './DemographicsForm';
 
-// Phiếu đang sửa hoặc phiếu trống; chỉ gửi các ô đã đổi
-const DemographicsEditor = ({
-  item,
-  onSave,
-  onCancel,
-}: {
-  item: DemographicsItem;
-  onSave: (changes: FormValues) => Promise<void>;
-  onCancel?: () => void;
-}) => {
-  const [draft, setDraft] = useState<DemographicsItem>(item);
+// Phiếu trống: điền đủ rồi bấm Lưu
+const DemographicsEditor = ({ onSave }: { onSave: (values: FormValues) => Promise<void> }) => {
+  const [draft, setDraft] = useState<DemographicsItem>({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const save = async () => {
     // Ô trống gửi null
-    const changes = Object.fromEntries(
-      Object.entries(draft)
-        .filter(([field, value]) => value !== item[field])
-        .map(([field, value]) => [field, value === '' ? null : value])
-    );
-    if (Object.keys(changes).length === 0) return setError('Chưa có ô nào thay đổi.');
+    const values = Object.fromEntries(Object.entries(draft).map(([field, value]) => [field, value === '' ? null : value]));
+    if (Object.keys(values).length === 0) return setError('Chưa điền ô nào.');
 
     setSaving(true);
     setError('');
     try {
-      await onSave(changes);
+      await onSave(values);
     } catch (failure) {
       setError(describeMedicineError(failure));
       setSaving(false);
@@ -50,11 +38,6 @@ const DemographicsEditor = ({
         <button type="button" onClick={save} disabled={saving} className={primaryButton}>
           {saving ? 'Đang lưu…' : 'Lưu'}
         </button>
-        {onCancel && (
-          <button type="button" onClick={onCancel} disabled={saving} className={secondaryButton}>
-            Hủy
-          </button>
-        )}
       </div>
     </div>
   );

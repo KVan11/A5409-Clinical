@@ -30,6 +30,8 @@ const renderCard = async (editable: boolean) => {
   vi.mocked(measurementsEditApi.update).mockReset().mockResolvedValue(undefined);
   render(<MeasurementsCard subjectRef="1" />);
   await screen.findByRole('table');
+  // Phải bấm Sửa thì ô mới gõ được
+  if (editable) fireEvent.click(await screen.findByRole('button', { name: 'Sửa' }));
 };
 
 describe('MeasurementsCard editing', () => {
@@ -77,9 +79,11 @@ describe('MeasurementsCard editing', () => {
     await renderCard(true);
     vi.mocked(measurementsEditApi.add).mockResolvedValue(undefined);
     const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(`${label} mới`), { target: { value } });
-    const save = () => fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
+    // Rời khỏi dòng mới thì tự lưu
+    const save = () => fireEvent.blur(screen.getByLabelText('Ghi chú mới'));
 
-    fireEvent.click(await screen.findByRole('button', { name: '+ Thêm lần đo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Xong' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Thêm' }));
     type('Tuần', 'Tuần 4');
     type('Cân nặng', '57,5');
     save();
@@ -120,11 +124,23 @@ describe('MeasurementsCard editing', () => {
     expect(screen.getByLabelText('Chiều cao Tuần 0')).toHaveFocus();
     fireEvent.keyDown(screen.getByLabelText('Chiều cao Tuần 0'), { key: 'ArrowLeft' });
     expect(weight).toHaveFocus();
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: '+ Thêm lần đo' }));
-    weight.focus();
-    fireEvent.keyDown(weight, { key: 'ArrowDown' });
-    expect(screen.getByLabelText('Cân nặng mới')).toHaveFocus();
+  it('does not allow adding and editing at the same time', async () => {
+    await renderCard(true);
+    expect(screen.getByRole('button', { name: 'Thêm' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xong' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm' }));
+    expect(screen.getByRole('button', { name: 'Sửa' })).toBeDisabled();
+  });
+
+  it('locks the cells again after Xong', async () => {
+    await renderCard(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Xong' }));
+
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Xóa dòng Tuần 0' })).not.toBeInTheDocument();
   });
 
   it('stays read-only for a subject that cannot be edited', async () => {

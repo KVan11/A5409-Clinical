@@ -2,8 +2,9 @@ import { useCallback, useState } from 'react';
 import measurementsApi from '../../api/measurementsApi';
 import measurementsEditApi, { type FieldValue } from '../../api/measurementsEditApi';
 import type { Measurement } from '../../types/medicine';
-import { primaryButton } from './buttons';
+import { outlineButton } from './buttons';
 import ConfirmDeleteDialog from './ConfirmDeleteDialog';
+import EditToggle from './EditToggle';
 import EditableCell from './EditableCell';
 import { formatDate } from './format';
 import { moveBetweenCells, selectOnFocus } from './gridKeys';
@@ -48,9 +49,19 @@ interface Editing {
 
 type Add = (values: Record<string, FieldValue>) => Promise<void>;
 
-const Sheet = ({ rows, editing, onAdd }: { rows: Measurement[]; editing: Editing; onAdd: Add | undefined }) => {
-  const [adding, setAdding] = useState(false);
-  const [actions, setActions] = useState<HTMLDivElement | null>(null);
+const Sheet = ({
+  rows,
+  editing,
+  onAdd,
+  adding,
+  onCloseAdd,
+}: {
+  rows: Measurement[];
+  editing: Editing;
+  onAdd: Add | undefined;
+  adding: boolean;
+  onCloseAdd: () => void;
+}) => {
 
   // Ô sửa được thì thành ô nhập, còn lại chỉ hiện chữ
   const field = (row: Measurement, name: EditField, label: string, numeric: boolean, extra = '') => {
@@ -71,20 +82,7 @@ const Sheet = ({ rows, editing, onAdd }: { rows: Measurement[]; editing: Editing
     );
   };
 
-  const addButton = onAdd && !adding && (
-    <button type="button" onClick={() => setAdding(true)} className={`mt-3 ${primaryButton}`}>
-      + Thêm lần đo
-    </button>
-  );
-
-  if (rows.length === 0 && !adding) {
-    return (
-      <>
-        <p className="text-slate-500">Chưa có lần đo nào.</p>
-        {addButton}
-      </>
-    );
-  }
+  if (rows.length === 0 && !adding) return <p className="text-slate-500">Chưa có lần đo nào.</p>;
 
   const canRemove = editing.remove !== undefined && rows.some((row) => row.id !== undefined && editing.ids.has(row.id));
 
@@ -145,13 +143,11 @@ const Sheet = ({ rows, editing, onAdd }: { rows: Measurement[]; editing: Editing
             </tr>
           ))}
           {adding && onAdd && (
-            <NewMeasurementRow onAdd={onAdd} onClose={() => setAdding(false)} onError={editing.onError} extraCell={canRemove} actions={actions} />
+            <NewMeasurementRow onAdd={onAdd} onClose={onCloseAdd} onError={editing.onError} extraCell={canRemove} />
           )}
         </tbody>
       </table>
     </div>
-    {addButton}
-    {adding && <div ref={setActions} className="mt-3 flex gap-3" />}
     </>
   );
 };
@@ -164,6 +160,10 @@ const MeasurementsCard = ({ subjectRef }: { subjectRef: string }) => {
   const canEdit = can('measurements.edit');
   const canDelete = can('measurements.delete');
   const canAdd = can('measurements.add');
+  // Bấm Sửa mới gõ và xóa được
+  const [editMode, setEditMode] = useState(false);
+  // Bảng đang có dòng mới
+  const [addingSheet, setAddingSheet] = useState<number | null>(null);
 
   const load = useCallback((signal: AbortSignal) => measurementsApi.get(subjectRef, signal), [subjectRef]);
   const { state, reload, retry } = useLoad(load);
@@ -191,8 +191,8 @@ const MeasurementsCard = ({ subjectRef }: { subjectRef: string }) => {
 
   const editing: Editing = {
     ids: editableIds,
-    canEdit,
-    remove: canDelete ? setPendingDelete : undefined,
+    canEdit: editMode && canEdit,
+    remove: editMode && canDelete ? setPendingDelete : undefined,
     // Tải lại để cột cán bộ và ngày ký hiện giá trị mới
     save: async (rowId, field, value) => {
       await measurementsEditApi.update(subjectRef, rowId, { [field]: value });
@@ -210,6 +210,27 @@ const MeasurementsCard = ({ subjectRef }: { subjectRef: string }) => {
         }
       : undefined;
 
+  // Đang có dòng mới thì nút Thêm đổi thành Hủy
+  const addButton = (index: number) =>
+    addTo(sheetIds[index]) && (
+      <button
+        type="button"
+        // Đang sửa thì khóa nút Thêm
+        disabled={editMode && editableIds.size > 0}
+        // Giữ con trỏ trong dòng mới, kẻo bấm Hủy lại thành lưu
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          setSaveError('');
+          setAddingSheet(addingSheet === index ? null : index);
+        }}
+        className={outlineButton}
+      >
+        {addingSheet === index ? 'Hủy' : 'Thêm'}
+      </button>
+    );
+  // Một bảng thì nút Thêm ở đầu thẻ; nhiều bảng thì mỗi bảng một nút
+  const single = state.kind === 'loaded' && state.data.sheets.length === 1;
+
   return (
     <section aria-labelledby="measurements-heading" className="rounded-xl border border-slate-200 bg-white p-6">
       {/* Nhãn chép đúng frmCLI06 */}
@@ -217,9 +238,23 @@ const MeasurementsCard = ({ subjectRef }: { subjectRef: string }) => {
         <h2 id="measurements-heading" className="text-lg font-semibold text-slate-900">
           A5409 - BẢNG DẤU HIỆU SỐNG
         </h2>
-        <p className="whitespace-pre-line text-right text-sm text-slate-500">
-          {'A5409 – CLI – 06\nPhiên bản/Ngày: 1.0, 09/09/2025'}
-        </p>
+        <div className="flex items-start gap-4">
+          <p className="whitespace-pre-line text-right text-sm text-slate-500">
+            {'A5409 – CLI – 06\nPhiên bản/Ngày: 1.0, 09/09/2025'}
+          </p>
+          {single && addButton(0)}
+          {(canEdit || canDelete) && editableIds.size > 0 && (
+            <EditToggle
+              editing={editMode}
+              // Đang thêm dòng mới thì khóa Sửa/Xong
+              disabled={addingSheet !== null}
+              onClick={() => {
+                setEditMode(!editMode);
+                setSaveError('');
+              }}
+            />
+          )}
+        </div>
       </div>
 
       {state.kind === 'loaded' && state.data.sheets.length === 0 && (
@@ -238,13 +273,16 @@ const MeasurementsCard = ({ subjectRef }: { subjectRef: string }) => {
       {state.kind === 'loaded' &&
         state.data.sheets.map((sheet, index) => (
           <div key={index} aria-label={`Bảng ${index + 1}`} className={index > 0 ? 'mt-6 border-t border-slate-200 pt-6' : ''}>
-            <Sheet rows={sheet.rows} editing={editing} onAdd={addTo(sheetIds[index])} />
+            {!single && <div className="mb-2 flex justify-end">{addButton(index)}</div>}
+            <Sheet
+              rows={sheet.rows}
+              editing={editing}
+              onAdd={addTo(sheetIds[index])}
+              adding={addingSheet === index}
+              onCloseAdd={() => setAddingSheet(null)}
+            />
           </div>
         ))}
-
-      {canEdit && editableIds.size > 0 && (
-        <p className="mt-3 text-sm text-slate-500">Bấm vào ô để sửa. Mũi tên để chuyển ô, Enter để lưu, Esc để hủy.</p>
-      )}
 
       {saveError && (
         <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-red-700">

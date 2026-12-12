@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import demographicsApi from '../../api/demographicsApi';
 import demographicsEditApi from '../../api/demographicsEditApi';
-import { dangerButton, primaryButton } from './buttons';
 import ConfirmDeleteDialog from './ConfirmDeleteDialog';
+import DemographicsAutoSave from './DemographicsAutoSave';
 import DemographicsEditor from './DemographicsEditor';
 import DemographicsForm from './DemographicsForm';
+import EditToggle from './EditToggle';
 import LoadStatus from './LoadStatus';
 import useLoad from './useLoad';
 import usePermissions from './usePermissions';
@@ -39,12 +40,37 @@ const DemographicsCard = ({ subjectRef, onSaved }: { subjectRef: string; onSaved
     onSaved?.();
   };
 
+  // Nút của một phiếu: Sửa/Xóa, đang sửa thì là Xong
+  const actions = (index: number) => {
+    const id = editable?.ids[index];
+    if (id === undefined) return null;
+    if (editing === index) return <EditToggle editing onClick={() => setEditing(null)} />;
+    if (editing !== null) return null;
+    return (
+      <div className="flex shrink-0 items-center gap-2 text-sm font-medium">
+        {canEdit && <EditToggle editing={false} onClick={() => setEditing(index)} />}
+        {canDelete && (
+          <button type="button" onClick={() => setPendingDelete(id)} className="rounded-lg px-3 py-1.5 text-red-600 hover:bg-red-50">
+            Xóa
+          </button>
+        )}
+      </div>
+    );
+  };
+  // Một phiếu thì nút nằm ở đầu thẻ; nhiều phiếu thì mỗi phiếu một bộ nút
+  const single = state.kind === 'loaded' && state.data.items.length === 1;
+
   return (
     <section aria-labelledby="demographics-heading" className="rounded-xl border border-slate-200 bg-white p-6">
-      <h2 id="demographics-heading" className="text-lg font-semibold text-slate-900">
-        A5409 – Thông tin nhân khẩu học
-      </h2>
-      <p className="mb-5 text-sm text-slate-500">DEM-01 · Phiên bản 1.0, 20/11/2025{editable ? '' : ' · Chỉ xem'}</p>
+      <div className="mb-5 flex items-start justify-between gap-4">
+        <div>
+          <h2 id="demographics-heading" className="text-lg font-semibold text-slate-900">
+            A5409 – Thông tin nhân khẩu học
+          </h2>
+          <p className="text-sm text-slate-500">DEM-01 · Phiên bản 1.0, 20/11/2025{editable ? '' : ' · Chỉ xem'}</p>
+        </div>
+        {single && actions(0)}
+      </div>
 
       {state.kind === 'loaded' && state.data.items.length === 0 && !(editable && canAdd) && (
         <p role="status" className="text-slate-500">
@@ -63,31 +89,22 @@ const DemographicsCard = ({ subjectRef, onSaved }: { subjectRef: string; onSaved
         state.data.items.map((item, index) => (
           <div key={index} aria-label={`Phiếu ${index + 1}`} className={index > 0 ? 'mt-6 border-t border-slate-200 pt-6' : ''}>
             {editing === index && editable?.ids[index] !== undefined ? (
-              <DemographicsEditor
-                item={item}
-                onSave={async (changes) => {
-                  await demographicsEditApi.update(subjectRef, editable.ids[index]!, changes);
-                  saved();
-                }}
-                onCancel={() => setEditing(null)}
-              />
+              <>
+                {!single && <div className="mb-2 flex justify-end">{actions(index)}</div>}
+                <DemographicsAutoSave
+                  item={item}
+                  onSave={async (changes) => {
+                    await demographicsEditApi.update(subjectRef, editable.ids[index]!, changes);
+                    // Tải lại cán bộ và ngày, vẫn ở chế độ sửa
+                    reload();
+                    if ('Ten' in changes) onSaved?.();
+                  }}
+                />
+              </>
             ) : (
               <>
+                {!single && <div className="mb-2 flex justify-end">{actions(index)}</div>}
                 <DemographicsForm item={item} />
-                {editable?.ids[index] !== undefined && editing === null && (
-                  <div className="mt-4 flex gap-3">
-                    {canEdit && (
-                      <button type="button" onClick={() => setEditing(index)} className={primaryButton}>
-                        Sửa phiếu
-                      </button>
-                    )}
-                    {canDelete && (
-                      <button type="button" onClick={() => setPendingDelete(editable.ids[index]!)} className={dangerButton}>
-                        Xóa phiếu
-                      </button>
-                    )}
-                  </div>
-                )}
               </>
             )}
           </div>
@@ -97,7 +114,6 @@ const DemographicsCard = ({ subjectRef, onSaved }: { subjectRef: string; onSaved
       {state.kind === 'loaded' && state.data.items.length === 0 && editable && canAdd && (
         <DemographicsEditor
           key={subjectRef}
-          item={{}}
           onSave={async (values) => {
             await demographicsEditApi.add(subjectRef, values);
             saved();
