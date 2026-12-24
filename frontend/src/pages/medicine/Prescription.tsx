@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import exportApi from '../../api/exportApi';
+import exportApi, { exportLogOf } from '../../api/exportApi';
 import { describeMedicineError, isMedicineNotFound } from '../../api/medicineApi';
 import prescriptionApi, { type PrescriptionPreview, type PrescriptionWeek } from '../../api/prescriptionApi';
 import searchApi from '../../api/searchApi';
+import ExportLog from '../../components/medicine/shared/ExportLog';
 import LoadStatus, { ErrorRetry } from '../../components/medicine/shared/LoadStatus';
 import MedicineLayout, { PageTitle } from '../../components/medicine/layout/MedicineLayout';
 import { saveFile } from '../../components/medicine/shared/saveFile';
@@ -33,6 +34,7 @@ const PrescriptionForm = ({ subjectRef, weeks }: { subjectRef: string; weeks: Pr
   const [preview, setPreview] = useState<PreviewState>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [print, setPrint] = useState<PrintState>({ kind: 'idle' });
+  const [log, setLog] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,6 +53,7 @@ const PrescriptionForm = ({ subjectRef, weeks }: { subjectRef: string; weeks: Pr
   const chooseWeek = (value: string) => {
     setPreview({ kind: 'loading' });
     setPrint({ kind: 'idle' });
+    setLog('');
     setWeekId(value === '' ? null : Number(value));
   };
 
@@ -64,11 +67,14 @@ const PrescriptionForm = ({ subjectRef, weeks }: { subjectRef: string; weeks: Pr
   const printPrescription = async () => {
     if (weekId === null) return;
     setPrint({ kind: 'pending' });
+    setLog('');
     try {
-      const { blob, fileName } = await exportApi.downloadPrescription(subjectRef, weekId);
+      const { blob, fileName, log: processLog } = await exportApi.downloadPrescription(subjectRef, weekId);
       saveFile(blob, fileName);
+      setLog(processLog);
       setPrint({ kind: 'idle' });
     } catch (error) {
+      setLog(exportLogOf(error));
       setPrint({ kind: 'failure', message: describeMedicineError(error) });
     }
   };
@@ -145,6 +151,7 @@ const PrescriptionForm = ({ subjectRef, weeks }: { subjectRef: string; weeks: Pr
           </p>
         )}
       </div>
+      <ExportLog log={log} />
     </div>
   );
 };

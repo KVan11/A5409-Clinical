@@ -95,6 +95,7 @@ def fill(template_path: str, output_path: str, sheets: list[dict]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     # In được tiếng Việt trên Windows
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
     parser = argparse.ArgumentParser(description="Điền file mẫu đơn thuốc CLI-18.")
@@ -107,6 +108,7 @@ def main(argv: list[str] | None = None) -> int:
         if not isinstance(data, dict) or not isinstance(data.get("sheets"), list):
             raise ValueError("Dữ liệu vào phải có mảng sheets")
         fill(args.template, args.output, data["sheets"])
+        print(f"Đã điền {len(data['sheets'])} sheet đơn thuốc")
     except Exception as error:
         print(f"Lỗi: {error}", file=sys.stderr)
         return 1

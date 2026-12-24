@@ -51,8 +51,8 @@ export const createApp = ({
   const app = express();
   app.disable('x-powered-by');
 
-  // exposedHeaders: để frontend đọc được tên file Excel
-  app.use(cors({ origin: [frontendOrigin], methods: ['GET', 'POST', 'PATCH', 'DELETE'], exposedHeaders: ['Content-Disposition'] }));
+  // exposedHeaders: để frontend đọc được tên file Excel và log xuất file
+  app.use(cors({ origin: [frontendOrigin], methods: ['GET', 'POST', 'PATCH', 'DELETE'], exposedHeaders: ['Content-Disposition', 'X-Export-Log'] }));
 
   // Không cần đăng nhập vì không có dữ liệu bệnh nhân
   app.get('/api/medicine/status', async (_req, res) => {

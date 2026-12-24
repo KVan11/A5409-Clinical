@@ -1,7 +1,7 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { redirectToLogin, refreshAccessToken } from '../../src/api/axiosClient';
-import exportApi from '../../src/api/exportApi';
+import exportApi, { exportLogOf } from '../../src/api/exportApi';
 import { describeMedicineError, isMedicineForbidden, medicineClient } from '../../src/api/medicineApi';
 
 // Test client tải file Excel lịch hẹn 
@@ -63,6 +63,27 @@ describe('exportApi.downloadVisitSchedule', () => {
     expect(requests[0]!.headers.Authorization).toBe('Bearer access-1');
     expect(result.fileName).toBe('A5409_VS_01_VisitSchedule.xlsx');
     expect(result.blob).toBeInstanceOf(Blob);
+  });
+
+  it('decodes the UTF-8 process log from the X-Export-Log header', async () => {
+    const log = 'Kết quả: thành công\nĐã điền 3 dòng';
+    const header = btoa(String.fromCharCode(...new TextEncoder().encode(log)));
+    queued = [{ status: 200, data: file(), headers: { 'content-type': XLSX, 'x-export-log': header } }];
+
+    expect((await exportApi.downloadVisitSchedule('20')).log).toBe(log);
+  });
+
+  it('returns an empty log when the header is missing or broken', async () => {
+    queued = [{ status: 200, data: file(), headers: { 'content-type': XLSX, 'x-export-log': '%%%' } }];
+
+    expect((await exportApi.downloadVisitSchedule('20')).log).toBe('');
+    expect(exportLogOf(new Error('x'))).toBe('');
+  });
+
+  it('keeps the process log of a failed export in the error body', async () => {
+    queued = [{ status: 500, data: jsonBlob({ error: { code: 'MEDICINE_EXPORT_FAILED', message: 'Không tạo được file Excel.', log: 'Lỗi: x' } }) }];
+
+    expect(exportLogOf(await failureOf(exportApi.downloadVisitSchedule('20')))).toBe('Lỗi: x');
   });
 
   it('uses a default file name when the header is missing', async () => {

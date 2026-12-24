@@ -4,6 +4,7 @@
 //   GET /subjects/:subjectRef/exports/prescription?week=ID   → file .xlsx
 
 import { Router } from 'express';
+import { encodeLogHeader } from '../../../shell/exportLog.js';
 import { requireAccess } from '../../../auth/access.js';
 import type { VerifyIdentity } from '../../../auth/identity.js';
 import { invalidRequest } from '../../../errors.js';
@@ -55,12 +56,16 @@ export const createPrescriptionRouter = ({
       // PTID lấy từ database, không nhận từ trình duyệt
       const { subjectRef } = req.params;
       const subject = await search.getSubject(typeof subjectRef === 'string' ? subjectRef : '');
-      const file = await prescription.generate(subject.ptid, weekId);
+      let log = '';
+      const file = await prescription.generate(subject.ptid, weekId, (text) => {
+        log = text;
+      });
 
       res.set({
         'Content-Type': XLSX_CONTENT_TYPE,
         'Content-Disposition': `attachment; filename="${FILE_NAME}"`,
         'Cache-Control': 'no-store',
+        'X-Export-Log': encodeLogHeader(log),
       });
       res.send(file);
     }
