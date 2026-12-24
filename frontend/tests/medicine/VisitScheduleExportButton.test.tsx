@@ -5,7 +5,10 @@ import exportApi from '../../src/api/exportApi';
 import VisitScheduleExportButton from '../../src/components/medicine/subject/VisitScheduleExportButton';
 
 // Test nút xuất lịch hẹn: đang tạo, tải về, lỗi
-vi.mock('../../src/api/exportApi', () => ({ default: { downloadVisitSchedule: vi.fn() } }));
+vi.mock('../../src/api/exportApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/api/exportApi')>()),
+  default: { downloadVisitSchedule: vi.fn() },
+}));
 const download = vi.mocked(exportApi.downloadVisitSchedule);
 
 const httpError = (status: number, message: string) => {
@@ -36,7 +39,7 @@ afterEach(() => {
 describe('VisitScheduleExportButton', () => {
   it('downloads the generated workbook with its file name and releases the temporary URL', async () => {
     const blob = new Blob(['x']);
-    download.mockResolvedValue({ blob, fileName: 'A5409_VS_01_VisitSchedule.xlsx' });
+    download.mockResolvedValue({ blob, fileName: 'A5409_VS_01_VisitSchedule.xlsx', log: '' });
     render(<VisitScheduleExportButton subjectRef="20" />);
 
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Xuất lịch hẹn (Excel)' })));
@@ -49,8 +52,28 @@ describe('VisitScheduleExportButton', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('shows the process output under the button after a successful export', async () => {
+    download.mockResolvedValue({ blob: new Blob(['x']), fileName: 'f.xlsx', log: 'Kết quả: thành công\nĐã điền 3 dòng' });
+    render(<VisitScheduleExportButton subjectRef="20" />);
+
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Xuất lịch hẹn (Excel)' })));
+
+    expect(screen.getByRole('region', { name: 'Thông tin quá trình xuất' })).toHaveTextContent('Đã điền 3 dòng');
+  });
+
+  it('shows the process output from the server when the export fails', async () => {
+    const error = httpError(500, 'Không tạo được file Excel.');
+    (error.response!.data as { error: { log?: string } }).error.log = 'Kết quả: thất bại\nLỗi: thiếu mẫu';
+    download.mockRejectedValue(error);
+    render(<VisitScheduleExportButton subjectRef="20" />);
+
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Xuất lịch hẹn (Excel)' })));
+
+    expect(screen.getByRole('region', { name: 'Thông tin quá trình xuất' })).toHaveTextContent('Lỗi: thiếu mẫu');
+  });
+
   it('shows a pending state and blocks double clicks while the file is generated', async () => {
-    let finish!: (value: { blob: Blob; fileName: string }) => void;
+    let finish!: (value: { blob: Blob; fileName: string; log: string }) => void;
     download.mockReturnValue(new Promise((resolve) => (finish = resolve)));
     render(<VisitScheduleExportButton subjectRef="20" />);
 
@@ -61,7 +84,7 @@ describe('VisitScheduleExportButton', () => {
     fireEvent.click(pending);
     expect(download).toHaveBeenCalledTimes(1);
 
-    await act(async () => finish({ blob: new Blob(['x']), fileName: 'f.xlsx' }));
+    await act(async () => finish({ blob: new Blob(['x']), fileName: 'f.xlsx', log: '' }));
     expect(screen.getByRole('button', { name: 'Xuất lịch hẹn (Excel)' })).toBeEnabled();
   });
 

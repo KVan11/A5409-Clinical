@@ -11,7 +11,10 @@ import Prescription from '../../src/pages/medicine/Prescription';
 // Test form Đơn thuốc (CLI-18)
 vi.mock('../../src/api/searchApi', () => ({ default: { listSubjects: vi.fn(), getSubject: vi.fn() } }));
 vi.mock('../../src/api/prescriptionApi', () => ({ default: { listWeeks: vi.fn(), preview: vi.fn() } }));
-vi.mock('../../src/api/exportApi', () => ({ default: { downloadPrescription: vi.fn(), downloadVisitSchedule: vi.fn() } }));
+vi.mock('../../src/api/exportApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../src/api/exportApi')>()),
+  default: { downloadPrescription: vi.fn(), downloadVisitSchedule: vi.fn() },
+}));
 vi.mock('../../src/components/medicine/shared/saveFile', () => ({ saveFile: vi.fn() }));
 const listSubjects = vi.mocked(searchApi.listSubjects);
 const listWeeks = vi.mocked(prescriptionApi.listWeeks);
@@ -45,7 +48,7 @@ beforeEach(() => {
     { id: 90000, tuan: 'Kết thúc', moTa: 'Kết thúc nghiên cứu' },
   ]);
   preview.mockReset().mockImplementation(async (_ref, weekId) => ({ nhom: '1', canNang: weekId === null ? null : 52.5 }));
-  download.mockReset().mockResolvedValue({ blob: new Blob(['x']), fileName: 'A5409_CLI_18.xlsx' });
+  download.mockReset().mockResolvedValue({ blob: new Blob(['x']), fileName: 'A5409_CLI_18.xlsx', log: '' });
 });
 
 describe('Prescription page', () => {
