@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { encodeLogHeader } from '../../../shell/exportLog.js';
 import { requireAccess } from '../../../auth/access.js';
 import type { VerifyIdentity } from '../../../auth/identity.js';
 import type { SearchService } from '../../search/types.js';
@@ -25,12 +26,16 @@ export const createVisitScheduleRouter = ({
       // PTID lấy từ database
       const { subjectRef } = req.params;
       const subject = await search.getSubject(typeof subjectRef === 'string' ? subjectRef : '');
-      const file = await visitSchedule(subject.ptid);
+      let log = '';
+      const file = await visitSchedule(subject.ptid, (text) => {
+        log = text;
+      });
 
       res.set({
         'Content-Type': XLSX_CONTENT_TYPE,
         'Content-Disposition': `attachment; filename="${FILE_NAME}"`,
         'Cache-Control': 'no-store',
+        'X-Export-Log': encodeLogHeader(log),
       });
       res.send(file);
     }

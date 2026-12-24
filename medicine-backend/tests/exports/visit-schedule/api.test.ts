@@ -84,6 +84,14 @@ afterEach(() => {
 });
 
 describe('GET /api/medicine/subjects/:subjectRef/exports/visit-schedule', () => {
+  it('sends the Python process output in the X-Export-Log header', async () => {
+    const res = await request(buildApp()).get(PATH).set('Authorization', ADMIN).buffer(true).parse(binary);
+
+    const log = Buffer.from(String(res.headers['x-export-log']), 'base64').toString('utf8');
+    expect(log).toContain('Kết quả: thành công');
+    expect(log).toContain('Đã điền');
+  });
+
   it('returns the filled .xlsx as an attachment for an ADMIN', async () => {
     const res = await request(buildApp()).get(PATH).set('Authorization', ADMIN).buffer(true).parse(binary);
 
@@ -194,7 +202,10 @@ describe('GET /api/medicine/subjects/:subjectRef/exports/visit-schedule', () => 
 
     expect(res.status).toBe(500);
     expect(res.headers['content-disposition']).toBeUndefined();
-    expect(res.body).toEqual({ error: { code: 'MEDICINE_EXPORT_FAILED', message: 'Không tạo được file Excel.' } });
+    expect(res.body.error).toMatchObject({ code: 'MEDICINE_EXPORT_FAILED', message: 'Không tạo được file Excel.' });
+    // Log của tiến trình Python được gửi kèm để hiện trên giao diện
+    expect(res.body.error.log).toContain('Kết quả: thất bại');
+    expect(res.body.error.log).toContain('khong-ton-tai.xlsx');
   });
 
   it('offers no other export path or method', async () => {

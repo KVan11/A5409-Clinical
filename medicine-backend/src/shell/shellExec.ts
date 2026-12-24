@@ -20,12 +20,21 @@ export class ShellExecError extends Error {
   reason: ShellExecFailure;
   exitCode: number | null;
   stderr: string;
+  stdout: string;
 
-  constructor(reason: ShellExecFailure, command: string, exitCode: number | null, stderr: string, cause?: unknown) {
+  constructor(
+    reason: ShellExecFailure,
+    command: string,
+    exitCode: number | null,
+    stderr: string,
+    cause?: unknown,
+    stdout = ''
+  ) {
     super(`${command} thất bại (${reason}): ${stderr.trim()}`, { cause });
     this.reason = reason;
     this.exitCode = exitCode;
     this.stderr = stderr;
+    this.stdout = stdout;
   }
 }
 
@@ -87,11 +96,11 @@ export const shellExecAsync = (
     child.on('close', (exitCode) => {
       clearTimeout(timer);
       if (startError) {
-        reject(new ShellExecError('start', command, null, stderr, startError));
+        reject(new ShellExecError('start', command, null, stderr, startError, stdout));
       } else if (timedOut) {
-        reject(new ShellExecError('timeout', command, null, stderr));
+        reject(new ShellExecError('timeout', command, null, stderr, undefined, stdout));
       } else if (exitCode !== 0) {
-        reject(new ShellExecError('exit', command, exitCode, stderr));
+        reject(new ShellExecError('exit', command, exitCode, stderr, undefined, stdout));
       } else {
         resolve({ stdout, stderr });
       }

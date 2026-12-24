@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exportFailed } from '../../../errors.js';
-import { shellExecAsync } from '../../../shell/shellExec.js';
+import { runLog } from '../../../shell/exportLog.js';
+import { ShellExecError, shellExecAsync } from '../../../shell/shellExec.js';
 import type { VisitScheduleRepository } from './repository.js';
 
 export const VISIT_SCHEDULE_SCRIPT = fileURLToPath(new URL('../../../../python/visit_schedule.py', import.meta.url));
@@ -30,22 +31,23 @@ export const createVisitScheduleExport = ({
   tempRoot?: string;
 }) => {
   // ptid = null: trả file mẫu trống
-  return async (ptid: string | null): Promise<Buffer> => {
+  // onLog nhận output của tiến trình Python để route gửi về giao diện
+  return async (ptid: string | null, onLog?: (log: string) => void): Promise<Buffer> => {
     // Nằm ngoài try để lỗi database vẫn là 503
     const rows = ptid === null ? [] : await repository.listScheduleRows(ptid);
 
     // Thư mục tạm riêng cho mỗi request
     const dir = await mkdtemp(join(tempRoot, 'medicine-vs01-'));
+    const output = join(dir, 'VisitSchedule.xlsx');
+    const args = [scriptPath, '--template', templatePath, '--output', output];
     try {
-      const output = join(dir, 'VisitSchedule.xlsx');
       // Dữ liệu gửi qua stdin, không ghép PTID vào câu lệnh
-      await shellExecAsync(python, [scriptPath, '--template', templatePath, '--output', output], {
-        input: JSON.stringify({ ptid, rows }),
-        timeoutMs,
-      });
+      const result = await shellExecAsync(python, args, { input: JSON.stringify({ ptid, rows }), timeoutMs });
+      onLog?.(runLog(python, args, result));
       return await readFile(output);
     } catch (error) {
-      throw exportFailed(error);
+      const log = error instanceof ShellExecError ? runLog(python, args, error) : undefined;
+      throw exportFailed(error, log);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

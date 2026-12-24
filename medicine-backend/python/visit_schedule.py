@@ -390,6 +390,7 @@ def check_input(data: object) -> tuple[str | None, list[dict]]:
 
 def main(argv: list[str] | None = None) -> int:
     # In được tiếng Việt trên Windows
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
     parser = argparse.ArgumentParser(description="Điền file mẫu lịch hẹn VS-01.")
@@ -407,6 +408,7 @@ def main(argv: list[str] | None = None) -> int:
 
         ptid, rows = check_input(json.loads(raw_json))
         fill_template(args.template, args.output, ptid, rows)
+        print(f"Đã điền {len(rows)} dòng lịch hẹn cho PTID {ptid}")
     except Exception as error:
         print(f"Lỗi: {error}", file=sys.stderr)
         return 1

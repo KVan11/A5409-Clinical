@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exportFailed, exportNotReady, invalidRequest } from '../../../errors.js';
-import { shellExecAsync } from '../../../shell/shellExec.js';
+import { runLog } from '../../../shell/exportLog.js';
+import { ShellExecError, shellExecAsync } from '../../../shell/shellExec.js';
 import type { PrescriptionRepository, Week } from './repository.js';
 import { buildSheets, weekPattern } from './rules.js';
 
@@ -49,7 +50,7 @@ export const createPrescription = ({
     },
 
     // Nút "In Đơn thuốc nghiên cứu lâm sàng"
-    async generate(ptid: string | null, weekId: number): Promise<Buffer> {
+    async generate(ptid: string | null, weekId: number, onLog?: (log: string) => void): Promise<Buffer> {
       if (ptid === null) throw exportNotReady('Người tham gia chưa có PTID.');
       const week = await requireWeek(weekId);
       const enrollment = await repository.findEnrollment(ptid);
@@ -69,15 +70,15 @@ export const createPrescription = ({
 
       // Thư mục tạm riêng cho mỗi request
       const dir = await mkdtemp(join(tempRoot, 'medicine-cli18-'));
+      const output = join(dir, 'DonThuoc.xlsx');
+      const args = [scriptPath, '--template', templatePath, '--output', output];
       try {
-        const output = join(dir, 'DonThuoc.xlsx');
-        await shellExecAsync(python, [scriptPath, '--template', templatePath, '--output', output], {
-          input: JSON.stringify({ sheets }),
-          timeoutMs,
-        });
+        const result = await shellExecAsync(python, args, { input: JSON.stringify({ sheets }), timeoutMs });
+        onLog?.(runLog(python, args, result));
         return await readFile(output);
       } catch (error) {
-        throw exportFailed(error);
+        const log = error instanceof ShellExecError ? runLog(python, args, error) : undefined;
+        throw exportFailed(error, log);
       } finally {
         await rm(dir, { recursive: true, force: true });
       }
